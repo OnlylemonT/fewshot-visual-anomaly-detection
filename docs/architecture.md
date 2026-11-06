@@ -1,0 +1,41 @@
+# 系统架构
+
+返回[项目说明](../README.md)。本文件描述方法路线与模块边界；实现状态以各 Issue 与
+`part1_baseline/` 代码为准。
+
+## 1. 方法路线
+
+三个部分共用同一数据划分、参考选择与评价代码：
+
+1. **Part 1 模板差分**（已实现）：448px agnostic 缩放 → 选最近参考模板 → 逐像素
+   RGB 绝对差 → σ=4 高斯平滑 → 前 1% 均值作为图像分数。
+2. **Part 2 AnomalyDINO**（待推进）：DINOv2 冻结特征 → 参考 patch 记忆库 → 最近邻
+   距离图 → 同样聚合与评价。
+3. **Part 3 改进**（待定题）：在 Part 2 基础上做一个可控改进（候选方向见
+   [实施路线](roadmap.md)）。
+
+## 2. 数据流
+
+```text
+VisA tar → scripts/prepare_data_6cls.py → data/VisA_pytorch/1cls/{类别}/{train,test,ground_truth}
+   ↓
+part1_baseline/run.py（参考选择 + 模板差分 + 评价）
+   ↓
+results_part1/{summary, references, *_scores.csv, examples/}
+```
+
+## 3. 模块边界
+
+| 目录 | 职责 | 是否提交 |
+| --- | --- | --- |
+| `part1_baseline/` | 基线、评价与聚合（numpy+Pillow） | 是 |
+| `scripts/` | 下载、准备、仓库检查 | 是 |
+| `docs/` | 章程、架构、契约、路线图、分工、交付 | 是 |
+| `config/` | 实验协议设计样例 | 是 |
+| `data/` | VisA 原始数据与 `1cls` 整理 | 否 |
+| `results_part1/` | 运行结果与可视化 | 否 |
+| `third_party/` | AnomalyDINO / spot-diff 参考克隆 | 否 |
+
+Part 2/3 的实现后续放入独立包（如 `part2_anomalydino/`、`part3_improvement/`），
+不修改 `part1_baseline/` 中已锁定的评价口径。
+

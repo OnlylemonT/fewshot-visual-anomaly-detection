@@ -1,0 +1,68 @@
+"""Threshold-free evaluation metrics implemented with numpy only.
+
+We intentionally avoid scikit-learn so the baseline runs with only numpy and
+Pillow installed. AUROC uses the rank formulation (Mann-Whitney U); ties are
+ignored because the continuous score maps make exact ties negligible.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+
+def roc_auc_score(y_true, y_score) -> float:
+    """Area under the ROC curve.
+
+    y_true: binary labels (0/1 or bool).
+    y_score: real-valued scores where larger means more anomalous.
+    """
+    y = np.asarray(y_true)
+    # Keep the input dtype: pixel-level scores can be large float32 arrays and
+    # upcasting them would double peak memory for no accuracy gain (AUROC only
+    # depends on the ordering).
+    s = np.asarray(y_score)
+    y = (y != 0)
+
+    n_pos = int(np.count_nonzero(y))
+    n_neg = int(y.size - n_pos)
+    if n_pos == 0 or n_neg == 0:
+        return float("nan")
+
+    order = np.argsort(s, kind="stable")
+    pos_ranks = np.flatnonzero(y[order]).astype(np.float64) + 1.0
+    sum_ranks = float(pos_ranks.sum())
+    return (sum_ranks - 0.5 * n_pos * (n_pos + 1.0)) / (n_pos * n_neg)
+
+
+def average_precision_score(y_true, y_score) -> float:
+    """Average precision (area under the precision-recall curve)."""
+    y = np.asarray(y_true)
+    s = np.asarray(y_score, dtype=np.float64)
+    y = (y != 0)
+
+    n_pos = int(np.count_nonzero(y))
+    if n_pos == 0:
+        return float("nan")
+
+    order = np.argsort(-s, kind="stable")
+    y_sorted = y[order].astype(np.float64)
+    cum_tp = np.cumsum(y_sorted)
+    cum_fp = np.cumsum(1.0 - y_sorted)
+    prec = cum_tp / (cum_tp + cum_fp)
+    rec = cum_tp / n_pos
+
+    # AP = sum over threshold changes of (rec[i] - rec[i-1]) * prec[i]
+    rec_shift = np.concatenate(([0.0], rec[:-1]))
+    ap = float(np.sum((rec - rec_shift) * prec))
+    return ap
+
+
+def mean_top1p(values: np.ndarray) -> float:
+    """Mean of the top 1% of values (AnomalyDINO's image-score aggregation)."""
+    flat = np.asarray(values, dtype=np.float64).ravel()
+    k = max(1, int(round(len(flat) * 0.01)))
+    if k == 0:
+        k = 1
+    top = np.partition(flat, -k)[-k:]
+    return float(top.mean())
+

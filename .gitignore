@@ -1,0 +1,23 @@
+# 本地数据与派生产物（只保留 README 说明用途）
+data/*
+!data/README.md
+results_part1/*
+!results_part1/README.md
+
+# 第三方参考克隆，不提交
+third_party/
+
+# 凭证与本地环境
+.env
+.env.*
+!.env.example
+*.key
+api_key.txt
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+

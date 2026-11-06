@@ -1,0 +1,15 @@
+# Part 1 baseline runs with just these two packages.
+numpy
+Pillow
+
+# Needed from Part 2 onward (AnomalyDINO / DINOv2 reproduction).
+# torch
+# torchvision
+# tqdm
+# scipy
+# scikit-learn
+# matplotlib
+# faiss-cpu
+# tifffile
+# opencv-python
+

@@ -1,0 +1,216 @@
+"""Run the Part 1 template-difference baseline and evaluate it."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import time
+
+import numpy as np
+from PIL import Image
+
+from .config import (
+    CATEGORIES,
+    DATA_ROOT,
+    N_CALIBRATION,
+    PIXEL_EVAL_SIZE,
+    RESULTS_DIR,
+    SEEDS,
+    SHOTS,
+    THRESHOLD_PERCENTILE,
+)
+from .dataset import category_paths, list_sorted_files, save_references, select_reference_files
+from .metrics import average_precision_score, roc_auc_score
+from .preprocess import colormap, load_rgb
+from .template_diff import TemplateDifferenceBaseline
+
+
+def _resize_mask(mask: np.ndarray, size: int) -> np.ndarray:
+    pil = Image.fromarray(mask)
+    pil = pil.resize((size, size), Image.NEAREST)
+    return np.asarray(pil, dtype=np.uint8)
+
+
+def _evaluate_config(data_root, category, shot, seed, ref_files, calibration_files,
+                     results_dir=None):
+    """Score every test image and return image/pixel metrics for one config."""
+    paths = category_paths(data_root, category)
+    baseline = TemplateDifferenceBaseline(
+        [os.path.join(paths["train_good"], f) for f in ref_files]
+    )
+
+    # Calibration scores -> OK/NG threshold.
+    cal_scores = []
+    for f in calibration_files:
+        score, _, _ = baseline.score_image(os.path.join(paths["train_good"], f))
+        cal_scores.append(score)
+    threshold = float(np.percentile(cal_scores, THRESHOLD_PERCENTILE))
+
+    records = []
+    pixel_scores = []
+    pixel_labels = []
+
+    def _process(folder, label, mask_folder=None):
+        for f in list_sorted_files(folder):
+            img_path = os.path.join(folder, f)
+            score, smooth_map, _ = baseline.score_image(img_path)
+            records.append({"file": f, "label": label, "score": score})
+
+            # Pixel-level map at the evaluation resolution.
+            pixel_scores.append(smooth_map)
+            if mask_folder is not None:
+                # VisA masks are PNG with the same stem as the JPG image.
+                mask_name = os.path.splitext(f)[0] + ".png"
+                mask = np.asarray(Image.open(os.path.join(mask_folder, mask_name)).convert("L"))
+                pixel_labels.append((_resize_mask(mask, PIXEL_EVAL_SIZE) > 0).astype(np.uint8))
+            else:
+                pixel_labels.append(np.zeros((PIXEL_EVAL_SIZE, PIXEL_EVAL_SIZE), dtype=np.uint8))
+
+    _process(paths["test_good"], 0)
+    _process(paths["test_bad"], 1, mask_folder=paths["mask_bad"])
+
+    labels = np.array([r["label"] for r in records], dtype=np.uint8)
+    scores = np.array([r["score"] for r in records], dtype=np.float64)
+    image_auroc = roc_auc_score(labels, scores)
+    image_ap = average_precision_score(labels, scores)
+
+    # OK/NG predictions for every test image (threshold from calibration only).
+    preds = (scores > threshold).astype(np.uint8)
+    if results_dir is not None:
+        os.makedirs(results_dir, exist_ok=True)
+        csv_path = os.path.join(results_dir, f"{category}_shot{shot}_seed{seed}_scores.csv")
+        with open(csv_path, "w", newline="", encoding="utf-8") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(["file", "label", "score", "threshold", "pred", "error"])
+            for r, s, p in zip(records, scores, preds):
+                if r["label"] == 0 and p == 1:
+                    err = "FP"
+                elif r["label"] == 1 and p == 0:
+                    err = "FN"
+                else:
+                    err = ""
+                writer.writerow([r["file"], r["label"], f"{s:.6f}", f"{threshold:.6f}", p, err])
+
+    px_scores = np.concatenate([m.ravel() for m in pixel_scores]).astype(np.float32)
+    px_labels = np.concatenate([m.ravel() for m in pixel_labels]).astype(np.uint8)
+    pixel_auroc = roc_auc_score(px_labels, px_scores)
+
+    # False-positive rate of the OK/NG decision on good test images.
+    good_scores = scores[labels == 0]
+    fpr = float(np.mean(good_scores > threshold)) if good_scores.size else float("nan")
+
+    return {
+        "threshold": threshold,
+        "image_auroc": image_auroc,
+        "image_ap": image_ap,
+        "pixel_auroc": pixel_auroc,
+        "ok_ng_fpr_on_good": fpr,
+        "n_test_images": int(len(records)),
+        "n_pixels": int(px_scores.size),
+    }
+
+
+def _save_examples(data_root, category, shot, seed, out_dir, n=5):
+    """Render input / heatmap / ground-truth triptychs for a few bad samples."""
+    paths = category_paths(data_root, category)
+    train_files = list_sorted_files(paths["train_good"])
+    ref_files = select_reference_files(train_files, shot, seed)
+    baseline = TemplateDifferenceBaseline(
+        [os.path.join(paths["train_good"], f) for f in ref_files]
+    )
+    bad_files = list_sorted_files(paths["test_bad"])[:n]
+    os.makedirs(out_dir, exist_ok=True)
+    for f in bad_files:
+        img_path = os.path.join(paths["test_bad"], f)
+        original = load_rgb(img_path).astype(np.uint8)
+        _, smooth_map, full_res = baseline.score_image(img_path)
+
+        norm = full_res - full_res.min()
+        span = norm.max() - norm.min()
+        heat = colormap(norm / span if span > 0 else np.zeros_like(norm))
+        heat = Image.fromarray(heat).resize((original.shape[1], original.shape[0]), Image.BILINEAR)
+        heat = np.asarray(heat)
+
+        mask_path = os.path.join(paths["mask_bad"], os.path.splitext(f)[0] + ".png")
+        mask = np.asarray(Image.open(mask_path).convert("L"))
+        mask_rgb = np.stack([mask, mask, mask], axis=-1)
+
+        row = np.concatenate([original, heat, mask_rgb], axis=1)
+        Image.fromarray(row).save(os.path.join(out_dir, f"{os.path.splitext(f)[0]}.png"))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Part 1 template-difference baseline")
+    parser.add_argument("--data-root", default=DATA_ROOT)
+    parser.add_argument("--categories", nargs="+", default=CATEGORIES)
+    parser.add_argument("--shots", nargs="+", type=int, default=SHOTS)
+    parser.add_argument("--seeds", nargs="+", type=int, default=SEEDS)
+    parser.add_argument("--results-dir", default=RESULTS_DIR)
+    parser.add_argument("--examples", action="store_true", help="Render qualitative triptychs")
+    args = parser.parse_args()
+
+    references = {}
+    summary = []
+    os.makedirs(args.results_dir, exist_ok=True)
+
+    for category in args.categories:
+        paths = category_paths(args.data_root, category)
+        if not os.path.isdir(paths["train_good"]):
+            print(f"[skip] {category}: data not found at {paths['train_good']}")
+            continue
+        train_files = list_sorted_files(paths["train_good"])
+        calibration_files = train_files[:N_CALIBRATION]
+        references[category] = {}
+
+        print(f"[run] {category}  train_good={len(train_files)}")
+        for shot in args.shots:
+            for seed in args.seeds:
+                ref_files = select_reference_files(train_files, shot, seed)
+                references[category][f"shot{shot}_seed{seed}"] = ref_files
+                t0 = time.time()
+                metrics = _evaluate_config(
+                    args.data_root, category, shot, seed, ref_files, calibration_files,
+                    results_dir=args.results_dir,
+                )
+                dt = time.time() - t0
+                metrics["category"] = category
+                metrics["shot"] = shot
+                metrics["seed"] = seed
+                metrics["wall_seconds"] = round(dt, 2)
+                metrics["reference_files"] = ref_files
+                summary.append(metrics)
+                print(
+                    f"  shot={shot} seed={seed}  "
+                    f"imgAUROC={metrics['image_auroc']:.4f}  "
+                    f"pxAUROC={metrics['pixel_auroc']:.4f}  "
+                    f"AP={metrics['image_ap']:.4f}  "
+                    f"thr={metrics['threshold']:.3f}  "
+                    f"({dt:.1f}s)"
+                )
+                with open(
+                    os.path.join(args.results_dir, f"{category}_shot{shot}_seed{seed}.json"),
+                    "w",
+                    encoding="utf-8",
+                ) as fh:
+                    json.dump(metrics, fh, indent=2, ensure_ascii=False)
+
+            if args.examples:
+                _save_examples(
+                    args.data_root,
+                    category,
+                    shot,
+                    args.seeds[0],
+                    os.path.join(args.results_dir, "examples", category, f"shot{shot}"),
+                )
+
+    save_references(references, os.path.join(args.results_dir, "references.json"))
+    with open(os.path.join(args.results_dir, "summary.json"), "w", encoding="utf-8") as fh:
+        json.dump(summary, fh, indent=2, ensure_ascii=False)
+    print(f"Done. Wrote {len(summary)} config results to {args.results_dir}")
+
+
+if __name__ == "__main__":
+    main()
+

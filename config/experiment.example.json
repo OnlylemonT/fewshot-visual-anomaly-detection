@@ -1,0 +1,36 @@
+{
+  "schema_version": "0.1-draft",
+  "example_only": true,
+  "dataset": {
+    "name": "VisA",
+    "categories": ["candle", "capsules", "cashew", "chewinggum", "fryum", "pipe_fryum"],
+    "split": "1cls"
+  },
+  "reference_selection": {
+    "calibration_reserved": 20,
+    "scheme": "sorted(train/good)[seed*shot:(seed+1)*shot]",
+    "shots": [1, 2, 4, 8],
+    "seeds": [0, 1, 2]
+  },
+  "preprocessing": {
+    "resolution": 448,
+    "mode": "agnostic",
+    "interpolation": "bicubic"
+  },
+  "baseline_scoring": {
+    "difference": "mean_abs_rgb",
+    "smoothing_sigma": 4.0,
+    "image_score": "mean_top_1_percent"
+  },
+  "threshold": {
+    "source": "first_20_calibration_images",
+    "percentile": 95.0
+  },
+  "metrics": {
+    "image_level": ["auroc", "ap"],
+    "pixel_level": ["auroc"],
+    "aggregation": "unweighted_mean_over_categories",
+    "seed_stats": "mean_std"
+  }
+}
+
