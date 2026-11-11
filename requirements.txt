@@ -1,6 +1,7 @@
 # Part 1 baseline runs with just these two packages.
 numpy
 Pillow
+opencv-python-headless
 
 # Needed from Part 2 onward (AnomalyDINO / DINOv2 reproduction).
 # torch
