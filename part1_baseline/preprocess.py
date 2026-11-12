@@ -5,6 +5,8 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image
 
+import cv2
+
 from .config import RESOLUTION, SMOOTH_SIGMA
 
 
@@ -24,6 +26,44 @@ def prepare_image(img: np.ndarray, size: int = RESOLUTION) -> np.ndarray:
     pil = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     pil = pil.resize((size, size), Image.BICUBIC)
     return np.asarray(pil, dtype=np.float32)
+
+
+def to_gray(img: np.ndarray) -> np.ndarray:
+    """Convert an HxWx3 RGB float array in [0, 255] to HxW grayscale float."""
+    rgb = np.clip(np.asarray(img, dtype=np.float32), 0, 255).astype(np.uint8)
+    return cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+
+
+def ecc_align(ref_gray: np.ndarray, test_gray: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Translation-align ``test_gray`` to ``ref_gray`` with ECC.
+
+    Returns ``(aligned_gray, warp_matrix)``. On failure the input is returned
+    unchanged so the baseline degrades gracefully. Translation-only motion is
+    used on purpose: it corrects pose/location offset without warping away a
+    local defect.
+    """
+    ref_u8 = np.clip(ref_gray, 0, 255).astype(np.uint8)
+    test_u8 = np.clip(test_gray, 0, 255).astype(np.uint8)
+    warp = np.eye(2, 3, dtype=np.float32)
+    criteria = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 50, 1e-4)
+    try:
+        _, warp = cv2.findTransformECC(
+            ref_u8, test_u8, warp, cv2.MOTION_TRANSLATION, criteria, None, 5
+        )
+        aligned = cv2.warpAffine(
+            test_gray, warp, (test_gray.shape[1], test_gray.shape[0]),
+            flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP,
+        )
+        return aligned.astype(np.float32), warp
+    except cv2.error:
+        return test_gray.astype(np.float32), np.eye(2, 3, dtype=np.float32)
+
+
+def gradient_magnitude(gray: np.ndarray) -> np.ndarray:
+    """Sobel gradient magnitude of a grayscale float image."""
+    gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+    return cv2.magnitude(gx, gy)
 
 
 def gaussian_smooth(map2d: np.ndarray, sigma: float = SMOOTH_SIGMA) -> np.ndarray:

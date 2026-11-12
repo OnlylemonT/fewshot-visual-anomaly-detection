@@ -66,3 +66,22 @@ def mean_top1p(values: np.ndarray) -> float:
     top = np.partition(flat, -k)[-k:]
     return float(top.mean())
 
+
+def aggregate_score(map2d: np.ndarray, method: str) -> float:
+    """Collapse a smoothed anomaly map to a single image-level score.
+
+    ``top1p`` is the original aggregation (mean of top 1%). ``max`` and
+    ``p999`` are tail statistics that are far less diluted by normal
+    background when the defect covers only a handful of pixels.
+    """
+    flat = np.asarray(map2d, dtype=np.float64).ravel()
+    if method == "top1p":
+        return mean_top1p(flat)
+    if method == "max":
+        return float(flat.max())
+    if method == "p999":
+        return float(np.percentile(flat, 99.9))
+    if method == "p99":
+        return float(np.percentile(flat, 99.0))
+    raise ValueError(f"Unknown aggregation method: {method}")
+

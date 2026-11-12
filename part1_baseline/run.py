@@ -34,11 +34,13 @@ def _resize_mask(mask: np.ndarray, size: int) -> np.ndarray:
 
 
 def _evaluate_config(data_root, category, shot, seed, ref_files, calibration_files,
-                     results_dir=None):
+                     results_dir=None, tag="v1", align=False, cue="rgb",
+                     aggregation="max"):
     """Score every test image and return image/pixel metrics for one config."""
     paths = category_paths(data_root, category)
     baseline = TemplateDifferenceBaseline(
-        [os.path.join(paths["train_good"], f) for f in ref_files]
+        [os.path.join(paths["train_good"], f) for f in ref_files],
+        align=align, cue=cue, aggregation=aggregation,
     )
 
     # Calibration scores -> OK/NG threshold.
@@ -80,7 +82,7 @@ def _evaluate_config(data_root, category, shot, seed, ref_files, calibration_fil
     preds = (scores > threshold).astype(np.uint8)
     if results_dir is not None:
         os.makedirs(results_dir, exist_ok=True)
-        csv_path = os.path.join(results_dir, f"{category}_shot{shot}_seed{seed}_scores.csv")
+        csv_path = os.path.join(results_dir, f"{category}_shot{shot}_seed{seed}_scores_{tag}.csv")
         with open(csv_path, "w", newline="", encoding="utf-8") as fh:
             writer = csv.writer(fh)
             writer.writerow(["file", "label", "score", "threshold", "pred", "error"])
@@ -107,18 +109,21 @@ def _evaluate_config(data_root, category, shot, seed, ref_files, calibration_fil
         "image_ap": image_ap,
         "pixel_auroc": pixel_auroc,
         "ok_ng_fpr_on_good": fpr,
+        "baseline": {"align": align, "cue": cue, "aggregation": aggregation},
         "n_test_images": int(len(records)),
         "n_pixels": int(px_scores.size),
     }
 
 
-def _save_examples(data_root, category, shot, seed, out_dir, n=5):
+def _save_examples(data_root, category, shot, seed, out_dir, n=5, align=False,
+                   cue="rgb", aggregation="max"):
     """Render input / heatmap / ground-truth triptychs for a few bad samples."""
     paths = category_paths(data_root, category)
     train_files = list_sorted_files(paths["train_good"])
     ref_files = select_reference_files(train_files, shot, seed)
     baseline = TemplateDifferenceBaseline(
-        [os.path.join(paths["train_good"], f) for f in ref_files]
+        [os.path.join(paths["train_good"], f) for f in ref_files],
+        align=align, cue=cue, aggregation=aggregation,
     )
     bad_files = list_sorted_files(paths["test_bad"])[:n]
     os.makedirs(out_dir, exist_ok=True)
@@ -149,8 +154,13 @@ def main() -> None:
     parser.add_argument("--seeds", nargs="+", type=int, default=SEEDS)
     parser.add_argument("--results-dir", default=RESULTS_DIR)
     parser.add_argument("--examples", action="store_true", help="Render qualitative triptychs")
+    parser.add_argument("--align", action="store_true", help="Enable ECC translation alignment")
+    parser.add_argument("--cue", default="rgb", choices=["rgb", "gray", "gradient", "multi"])
+    parser.add_argument("--aggregation", default="max", choices=["top1p", "max", "p999", "p99"])
+    parser.add_argument("--tag", default="v1", help="Suffix for result files")
     args = parser.parse_args()
 
+    align = args.align
     references = {}
     summary = []
     os.makedirs(args.results_dir, exist_ok=True)
@@ -172,7 +182,8 @@ def main() -> None:
                 t0 = time.time()
                 metrics = _evaluate_config(
                     args.data_root, category, shot, seed, ref_files, calibration_files,
-                    results_dir=args.results_dir,
+                    results_dir=args.results_dir, tag=args.tag, align=align,
+                    cue=args.cue, aggregation=args.aggregation,
                 )
                 dt = time.time() - t0
                 metrics["category"] = category
@@ -190,7 +201,7 @@ def main() -> None:
                     f"({dt:.1f}s)"
                 )
                 with open(
-                    os.path.join(args.results_dir, f"{category}_shot{shot}_seed{seed}.json"),
+                    os.path.join(args.results_dir, f"{category}_shot{shot}_seed{seed}_{args.tag}.json"),
                     "w",
                     encoding="utf-8",
                 ) as fh:
@@ -202,11 +213,12 @@ def main() -> None:
                     category,
                     shot,
                     args.seeds[0],
-                    os.path.join(args.results_dir, "examples", category, f"shot{shot}"),
+                    os.path.join(args.results_dir, "examples", args.tag, category, f"shot{shot}"),
+                    align=align, cue=args.cue, aggregation=args.aggregation,
                 )
 
     save_references(references, os.path.join(args.results_dir, "references.json"))
-    with open(os.path.join(args.results_dir, "summary.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(args.results_dir, f"summary_{args.tag}.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2, ensure_ascii=False)
     print(f"Done. Wrote {len(summary)} config results to {args.results_dir}")
 
