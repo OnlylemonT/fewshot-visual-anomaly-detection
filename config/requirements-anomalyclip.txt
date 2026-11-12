@@ -1,0 +1,21 @@
+# Windows / Python 3.10. Official pins, plus imports missing from upstream requirements.
+numpy==1.24.4
+scikit-image==0.20.0
+scikit-learn==1.2.2
+scipy==1.9.1
+seaborn==0.12.2
+timm==0.6.13
+torchsummary==1.5.1
+tqdm==4.65.0
+dash-table==5.0.0
+dash==2.18.2
+setuptools==69.5.1
+opencv-python==4.10.0.84
+matplotlib==3.7.5
+Pillow==10.4.0
+ftfy==6.2.3
+regex==2024.7.24
+tabulate==0.9.0
+thop==0.1.1.post2209072238
+huggingface-hub==0.24.6
+safetensors==0.4.5

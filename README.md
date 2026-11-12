@@ -24,6 +24,7 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 | 尚待确认的课程口径 | [待确认事项](docs/open-questions.md) |
 | Part 1 逐图失败分析 | [失败分析](docs/part1_failure_analysis.md) |
 | Part 1 报告草稿（可贴 CVPR 模板） | [报告草稿](docs/part1_report_draft.md) |
+| 两个官方模型的本地环境、版本与检查 | [复现环境配置](docs/reproduction_setup.md) |
 | Wild 自采集清单 | [采集清单](docs/wild_采集清单.md) |
 
 GitHub 的 [Issues](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/issues)
