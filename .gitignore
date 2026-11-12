@@ -7,6 +7,9 @@ results_part1/*
 # 第三方参考克隆，不提交
 third_party/
 
+# Local assignment source; do not redistribute with the project.
+Project_2__Few_Shot_Industrial_Visual_Anomaly_Detection.pdf
+
 # 凭证与本地环境
 .env
 .env.*
