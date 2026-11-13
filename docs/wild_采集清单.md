@@ -30,3 +30,20 @@
 
 `{物体}_{正常/缺陷类型}_{序号}.jpg`，mask 同名 `.png`，便于和 `1cls` 目录结构对齐。
 
+## 2026-11-13 协作交接
+
+实物图片需由成员拍摄，本次 Part 2 工作没有产生或伪造 Wild 实拍数据。若交给队友
+协助标注，使用以下本地结构并保留同名主干，mask 为 0/255 单通道 PNG、尺寸与原图一致：
+
+```text
+data/Wild/<物体>/train/good/<物体>_normal_<序号>.jpg
+data/Wild/<物体>/test/good/<物体>_normal_<序号>.jpg
+data/Wild/<物体>/test/bad/<物体>_<缺陷类型>_<序号>.jpg
+data/Wild/<物体>/ground_truth/bad/<物体>_<缺陷类型>_<序号>.png
+data/Wild/metadata.csv
+```
+
+元数据至少包含 `file,split,label,defect_type,lighting,viewpoint,background,device,batch`。
+同一物体/连拍批次不得跨参考、校准和测试重复；标签不与拍摄条件绑定。该交接是计划，
+正式 Wild 实验还需冻结参考和校准清单，不能直接复用 VisA 清单。
+

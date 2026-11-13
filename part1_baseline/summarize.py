@@ -44,9 +44,11 @@ def main() -> None:
             if vals:
                 cells.append(f"{cat}={sum(vals)/len(vals):.3f}+-{_std(vals):.3f}")
         mean_vals = []
-        for cat in categories:
-            vals = [by_key[(cat, shot, s)]["image_auroc"] for s in SEEDS if (cat, shot, s) in by_key]
-            mean_vals.extend(vals)
+        for seed in SEEDS:
+            vals = [by_key[(cat, shot, seed)]["image_auroc"] for cat in categories if (cat, shot, seed) in by_key]
+            if len(vals) != len(CATEGORIES):
+                raise ValueError(f"Incomplete six-class matrix for shot={shot}, seed={seed}")
+            mean_vals.append(sum(vals) / len(vals))
         lines.append(f"  shot={shot}: " + "  ".join(cells) +
                      f"  | MEAN={sum(mean_vals)/len(mean_vals):.3f}+-{_std(mean_vals):.3f}")
 
@@ -54,9 +56,11 @@ def main() -> None:
     lines.append("Pixel AUROC (mean +- std over seeds):")
     for shot in SHOTS:
         mean_vals = []
-        for cat in categories:
-            vals = [by_key[(cat, shot, s)]["pixel_auroc"] for s in SEEDS if (cat, shot, s) in by_key]
-            mean_vals.extend(vals)
+        for seed in SEEDS:
+            vals = [by_key[(cat, shot, seed)]["pixel_auroc"] for cat in categories if (cat, shot, seed) in by_key]
+            if len(vals) != len(CATEGORIES):
+                raise ValueError(f"Incomplete six-class matrix for shot={shot}, seed={seed}")
+            mean_vals.append(sum(vals) / len(vals))
         lines.append(f"  shot={shot}: MEAN={sum(mean_vals)/len(mean_vals):.3f}+-{_std(mean_vals):.3f}")
 
     text = "\n".join(lines)

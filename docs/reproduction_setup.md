@@ -3,6 +3,12 @@
 返回[项目说明](../README.md)。本次任务关联 [Issue #16](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/issues/16)。
 配置日期：2026-11-12；范围仅为官方代码克隆、依赖安装与环境检查。
 
+**2026-11-13 补充**：本页下方 CUDA PASS 是配置当天的历史检查。当前会话受限进程及用户
+普通 PowerShell 起初无法访问显卡；提升权限只读检查后，RTX 4060 状态正常，CUDA
+实际运算再次通过。Part 2 的 CPU 与 GPU 运行分目录保存；不要把环境检查
+当作 GPU 模型评价。实际骨干加载、准确性结果及效率口径见
+[项目进度](project_status_20261113.md)。`general` 未改动。
+
 ## 1. 课程依据与边界
 
 已阅读当前本地课程 PDF 全部 5 页，核对第 5.2、6.1、6.2 节：必做复现为
