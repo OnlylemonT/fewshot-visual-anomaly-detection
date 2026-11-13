@@ -55,12 +55,13 @@ def _score_image(model, image_path: str, index, device: str, resolution: int):
     faiss.normalize_L2(features)
     distances, _ = index.search(features, 1)
     distances = distances[:, 0] / 2.0
+    k = max(1, round(distances.size * 0.01))
+    score = float(np.mean(np.partition(distances, -k)[-k:]))
     patch_map = np.zeros(valid.size, dtype=np.float32)
     patch_map[valid] = distances
     patch_map = patch_map.reshape(grid)
     anomaly_map = cv2.resize(patch_map, (image.shape[1], image.shape[0]), interpolation=cv2.INTER_LINEAR)
     anomaly_map = gaussian_filter(anomaly_map, sigma=4)
-    score = float(np.mean(np.partition(anomaly_map.ravel(), -max(1, round(anomaly_map.size * 0.01)))[-max(1, round(anomaly_map.size * 0.01)):]))
     return score, anomaly_map
 
 
