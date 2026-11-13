@@ -12,9 +12,10 @@ from .config import CATEGORIES, RESULTS_DIR, SEEDS, SHOTS
 def main() -> None:
     parser = argparse.ArgumentParser(description="Summarize Part 1 results")
     parser.add_argument("--results-dir", default=RESULTS_DIR)
+    parser.add_argument("--tag", default="v1")
     args = parser.parse_args()
 
-    summary_path = os.path.join(args.results_dir, "summary.json")
+    summary_path = os.path.join(args.results_dir, f"summary_{args.tag}.json")
     with open(summary_path, encoding="utf-8") as f:
         rows = json.load(f)
 
@@ -60,7 +61,7 @@ def main() -> None:
 
     text = "\n".join(lines)
     print(text)
-    with open(os.path.join(args.results_dir, "summary.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(args.results_dir, f"summary_{args.tag}.txt"), "w", encoding="utf-8") as f:
         f.write(text + "\n")
 
 
