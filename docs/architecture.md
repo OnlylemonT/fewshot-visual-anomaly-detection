@@ -29,6 +29,7 @@ results_part1/{summary, references, *_scores.csv, examples/}
 | 目录 | 职责 | 是否提交 |
 | --- | --- | --- |
 | `part1_baseline/` | 基线、评价与聚合（numpy+Pillow） | 是 |
+| `part2_anomalydino/` | AnomalyDINO 运行器、参考清单校验、统一 CSV 与指标 | 是 |
 | `scripts/` | 下载、准备、仓库检查 | 是 |
 | `docs/` | 章程、架构、契约、路线图、分工、交付 | 是 |
 | `config/` | 实验协议设计样例 | 是 |
@@ -36,6 +37,7 @@ results_part1/{summary, references, *_scores.csv, examples/}
 | `results_part1/` | 运行结果与可视化 | 否 |
 | `third_party/` | AnomalyDINO / spot-diff 参考克隆 | 否 |
 
-Part 2/3 的实现后续放入独立包（如 `part2_anomalydino/`、`part3_improvement/`），
-不修改 `part1_baseline/` 中已锁定的评价口径。
+Part 2/3 放入独立包，不修改 `part1_baseline/` 中已锁定的评价口径。Part 2 运行器
+在启动时校验 `results_part1/references.json`，若缺少清单或清单与契约选择不一致则
+停止；不会回退到官方 AnomalyDINO 的默认采样。
 
