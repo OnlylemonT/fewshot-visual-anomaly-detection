@@ -29,6 +29,17 @@ python scripts/validate_part2_protocol.py
 
 第二条命令会逐类逐 shot/seed 比对文件名、校准图排除情况和数据文件存在性。失败时 Part 2 会停止，不会悄悄改采样。若队友的 Part 1 结果使用了不同清单，应先共同确认并重跑受影响配置。
 
+GPU 恢复后，队友在项目根目录运行完整 Part 2：
+
+```powershell
+conda activate D:\SteamLibrary\fewshot-envs\anomalydino
+$env:TORCH_HOME = 'D:\SteamLibrary\fewshot-envs\torch_cache'
+python -m part2_anomalydino.runner --device cuda:0 --data-root data/VisA_pytorch/1cls --references results_part1/references.json --results-dir results_part2
+python -m part2_anomalydino.summarize --results-dir results_part2
+```
+
+正式运行前先确认 `python -c "import torch; print(torch.cuda.is_available())"` 为 `True`；若为 `False`，运行器会在模型加载前停止。
+
 ### 角色交接
 
 | 工作 | 当前主责 | 交接条件 |
