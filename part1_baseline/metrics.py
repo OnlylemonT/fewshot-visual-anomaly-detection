@@ -15,45 +15,69 @@ def roc_auc_score(y_true, y_score) -> float:
 
     y_true: binary labels (0/1 or bool).
     y_score: real-valued scores where larger means more anomalous.
+
+    Ties are handled by averaging ranks, so a tied score contributes 0.5 to
+    every positive/negative pair. This matters for DINO, whose foreground mask
+    produces many exact-zero scores.
     """
-    y = np.asarray(y_true)
-    # Keep the input dtype: pixel-level scores can be large float32 arrays and
-    # upcasting them would double peak memory for no accuracy gain (AUROC only
-    # depends on the ordering).
-    s = np.asarray(y_score)
-    y = (y != 0)
+    y = (np.asarray(y_true) != 0)
+    s = np.asarray(y_score, dtype=np.float64)
 
     n_pos = int(np.count_nonzero(y))
     n_neg = int(y.size - n_pos)
     if n_pos == 0 or n_neg == 0:
         return float("nan")
 
-    order = np.argsort(s, kind="stable")
-    pos_ranks = np.flatnonzero(y[order]).astype(np.float64) + 1.0
-    sum_ranks = float(pos_ranks.sum())
-    return (sum_ranks - 0.5 * n_pos * (n_pos + 1.0)) / (n_pos * n_neg)
+    if s.size <= 1_000_000:
+        # Exact average ranks; fine for image-level scores.
+        order = np.argsort(s, kind="mergesort")
+        s_sorted = s[order]
+        start = np.searchsorted(s_sorted, s_sorted, side="left").astype(np.float64) + 1.0
+        end = np.searchsorted(s_sorted, s_sorted, side="right").astype(np.float64)
+        ranks = np.empty_like(s, dtype=np.float64)
+        ranks[order] = (start + end) / 2.0
+        sum_ranks = float(ranks[y].sum())
+        return (sum_ranks - 0.5 * n_pos * (n_pos + 1.0)) / (n_pos * n_neg)
+
+    # Histogram form for large pixel-level arrays: exact for ties, bounded
+    # memory, and accurate to ~1e-4 for continuous scores.
+    lo, hi = float(s.min()), float(s.max())
+    if hi <= lo:
+        return 0.5
+    edges = np.linspace(lo, hi, 100_001)
+    pos_hist, _ = np.histogram(s, bins=edges, weights=y.astype(np.float64))
+    neg_hist, _ = np.histogram(s, bins=edges, weights=(~y).astype(np.float64))
+    cum_pos = np.cumsum(pos_hist) - pos_hist
+    pos_higher = n_pos - cum_pos - pos_hist
+    auc = float(np.sum(neg_hist * (pos_higher + 0.5 * pos_hist))) / (n_pos * n_neg)
+    return auc
 
 
 def average_precision_score(y_true, y_score) -> float:
     """Average precision (area under the precision-recall curve)."""
-    y = np.asarray(y_true)
+    y = (np.asarray(y_true) != 0)
     s = np.asarray(y_score, dtype=np.float64)
-    y = (y != 0)
 
     n_pos = int(np.count_nonzero(y))
     if n_pos == 0:
         return float("nan")
 
-    order = np.argsort(-s, kind="stable")
+    order = np.argsort(-s, kind="mergesort")
     y_sorted = y[order].astype(np.float64)
+    s_sorted = s[order]
     cum_tp = np.cumsum(y_sorted)
     cum_fp = np.cumsum(1.0 - y_sorted)
-    prec = cum_tp / (cum_tp + cum_fp)
-    rec = cum_tp / n_pos
 
-    # AP = sum over threshold changes of (rec[i] - rec[i-1]) * prec[i]
-    rec_shift = np.concatenate(([0.0], rec[:-1]))
-    ap = float(np.sum((rec - rec_shift) * prec))
+    # Evaluate the PR curve only at the last occurrence of each distinct score
+    # (ties grouped), matching sklearn's average_precision_score.
+    last = np.where(np.diff(s_sorted) != 0)[0]
+    idx = np.append(last, len(s_sorted) - 1)
+    prec = cum_tp[idx] / (cum_tp[idx] + cum_fp[idx])
+    rec = cum_tp[idx] / n_pos
+
+    rec_full = np.concatenate(([0.0], rec))
+    prec_full = np.concatenate(([1.0], prec))
+    ap = float(np.sum((rec_full[1:] - rec_full[:-1]) * prec_full[1:]))
     return ap
 
 
