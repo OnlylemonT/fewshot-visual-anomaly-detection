@@ -1,8 +1,8 @@
 """Threshold-free evaluation metrics implemented with numpy only.
 
 We intentionally avoid scikit-learn so the baseline runs with only numpy and
-Pillow installed. AUROC uses the rank formulation (Mann-Whitney U); ties are
-ignored because the continuous score maps make exact ties negligible.
+Pillow installed. Equal scores share a threshold/rank, including background
+zeros in AnomalyDINO maps, so sample ordering cannot change the metrics.
 """
 
 from __future__ import annotations
@@ -29,8 +29,13 @@ def roc_auc_score(y_true, y_score) -> float:
         return float("nan")
 
     order = np.argsort(s, kind="stable")
-    pos_ranks = np.flatnonzero(y[order]).astype(np.float64) + 1.0
-    sum_ranks = float(pos_ranks.sum())
+    sorted_scores = s[order]
+    ends = np.r_[np.flatnonzero(sorted_scores[1:] != sorted_scores[:-1]) + 1, len(s)]
+    starts = np.r_[0, ends[:-1]]
+    cumulative = np.cumsum(y[order], dtype=np.int64)
+    group_positives = np.diff(np.r_[0, cumulative[ends - 1]])
+    average_ranks = (starts.astype(np.float64) + ends + 1) / 2
+    sum_ranks = float(np.dot(group_positives, average_ranks))
     return (sum_ranks - 0.5 * n_pos * (n_pos + 1.0)) / (n_pos * n_neg)
 
 
@@ -45,10 +50,10 @@ def average_precision_score(y_true, y_score) -> float:
         return float("nan")
 
     order = np.argsort(-s, kind="stable")
-    y_sorted = y[order].astype(np.float64)
-    cum_tp = np.cumsum(y_sorted)
-    cum_fp = np.cumsum(1.0 - y_sorted)
-    prec = cum_tp / (cum_tp + cum_fp)
+    sorted_scores = s[order]
+    ends = np.r_[np.flatnonzero(sorted_scores[1:] != sorted_scores[:-1]) + 1, len(s)]
+    cum_tp = np.cumsum(y[order], dtype=np.int64)[ends - 1]
+    prec = cum_tp / ends
     rec = cum_tp / n_pos
 
     # AP = sum over threshold changes of (rec[i] - rec[i-1]) * prec[i]

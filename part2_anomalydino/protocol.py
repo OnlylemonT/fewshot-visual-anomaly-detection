@@ -29,7 +29,7 @@ def load_references(path: str | Path, data_root: str | Path) -> dict[str, dict[s
                 expected = select_reference_files(train, shot, seed)
                 if files != expected:
                     raise ValueError(
-                        f"{category}/{key} does not match docs/contracts.py selection. "
+                        f"{category}/{key} does not match docs/contracts.md selection. "
                         "Do not run Part 2 with a different manifest."
                     )
                 if calibration.intersection(files):

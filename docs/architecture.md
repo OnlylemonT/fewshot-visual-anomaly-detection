@@ -10,8 +10,8 @@
 1. **Part 1 模板差分**（已实现）：448px agnostic 缩放 → 选最近参考模板 → 逐像素
    RGB 绝对差 → σ=4 高斯平滑 → 平滑图最大值作为图像分数。ECC 平移对齐与梯度线索
    已实现但默认关闭（消融显示对 VisA 位姿变化类有害）。
-2. **Part 2 AnomalyDINO**（待推进）：DINOv2 冻结特征 → 参考 patch 记忆库 → 最近邻
-   距离图 → 同样聚合与评价。
+2. **Part 2 AnomalyDINO**：DINOv2 冻结特征 → 参考 patch 记忆库 → 最近邻
+   距离图 → 官方 patch 分数与统一评价；参考/校准/测试几何与 Part 1 共用。
 3. **Part 3 改进**（待定题）：在 Part 2 基础上做一个可控改进（候选方向见
    [实施路线](roadmap.md)）。
 
@@ -36,6 +36,7 @@ results_part1/{summary, references, *_scores.csv, examples/}
 | `config/` | 实验协议设计样例 | 是 |
 | `data/` | VisA 原始数据与 `1cls` 整理 | 否 |
 | `results_part1/` | 运行结果与可视化 | 否 |
+| `results_part2/` | DINO 逐图分数、patch 图、运行清单、审计 | 否 |
 | `third_party/` | AnomalyDINO / spot-diff 参考克隆 | 否 |
 
 Part 2/3 放入独立包，不修改 `part1_baseline/` 中已锁定的评价口径。Part 2 运行器

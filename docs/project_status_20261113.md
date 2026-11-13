@@ -1,63 +1,136 @@
-# 项目进度与 Part 1/Part 2 交接（2026-11-13）
+# 两人项目进度与 Part 1 / Part 2 交接报告
 
-## 结论
+更新日期：2026-11-13。本报告解释成员贡献、实验状态、接口交接和剩余交付。
 
-目前已经完成复现代码和环境的接线，但 **Part 2 正式结果尚未完成**。VisA 数据已经下载、校验并整理，确定性 `results_part1/references.json` 已生成并通过校验；本会话中的 GPU 驱动仍暂时不可用（两个 Python 环境均报告 `torch.cuda.is_available() == False`）。我没有用 DINO 默认参考图、CPU 冒充 GPU 结果或测试标签选择阈值。
+## 1. 当前结论
 
-VisA 官方 S3 归档已按带 `Content-Range` 校验的 4 MiB 分块下载，归档 SHA-256 为 `2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362`，已整理到 `data/VisA_pytorch/1cls`。数据和结果只保留本地。
+Part 1 的队友实现已合入 main，本次同步至 `main@1920600`。Part 2 完整矩阵及
+修正指标后的 Part 1 对照正在运行，最终表和审计完成后更新本节。Part 3、完整 CVPR
+报告、demo 和课程提交仍需推进，不能把 Part 2 跑完等同于整个项目完成。
 
-## 当前已完成
+显卡问题已重新核实：普通进程访问失败后，提升权限的 `nvidia-smi` 能识别
+RTX 4060 Laptop（8188 MiB），设备状态正常，PyTorch CUDA 实际运算也通过。
+初始“当前不可用 GPU”只适用于当时受限进程，不能据此判断独显被禁用。
+CPU 与 GPU 实验独立保存，效率按实际设备说明。
 
-### 环境和代码
+## 2. 你们各自做了什么
 
-- `third_party/AnomalyDINO` 固定在 `b9d1c2648e3a5247437d4d953d907a8f3d994457`。
-- DINO 环境在 `D:\SteamLibrary\fewshot-envs\anomalydino`，CUDA PyTorch 2.7.1+cu118、Python 3.11、FAISS CPU 1.7.4。
-- Part 2 运行器位于 `part2_anomalydino/runner.py`，协议校验位于 `part2_anomalydino/protocol.py`。
-- 运行器只接受契约中的六类、1/2/4/8-shot、seed 0/1/2；强制读取 `results_part1/references.json`。
-- 它对参考图使用官方 agnostic 旋转增强，对测试图使用官方 DINOv2 PCA 前景处理；输入为 448×448 BICUBIC；FAISS 在 CPU 上检索。
-- 输出每个配置的 `file,label,score,threshold,pred,error` CSV，并保存 JSON 指标、参考文件、阈值、图像 AUROC/AP、像素 AUROC、记忆库 patch 数、平均推理时间和峰值显存。
-- `scripts/generate_references.py` 已生成 6×4×3 的共享清单，`scripts/validate_part2_protocol.py` 已 PASS。
+| 工作 | 队友原有交付 | 本次用户侧完成/推进 | 交付位置 |
+| --- | --- | --- | --- |
+| 数据与协议 | 六类整理脚本、参考选择、校准与六列 CSV 契约 | 本机完整下载并校验官方数据；生成并验证共享清单 | `scripts/prepare_data_6cls.py`、`docs/contracts.md` |
+| Part 1 | 模板差分；ECC/梯度/聚合配置；消融后选 RGB、无对齐、max；72 配置 | 同步最新版；修复共享同分指标和宏平均标准差；重跑 max 正式对照 | `part1_baseline/` |
+| 失败分析 | 已整理 24 个案例及分类、报告草稿 | 保留队友贡献，新增 DINO 困难样例对照 | `docs/part1_failure_analysis.md` |
+| 模型环境 | main 已有两个模型配置（此前 PR #17） | 复用 D 盘环境；加载官方骨干；验证 CUDA | `docs/reproduction_setup.md` |
+| Part 2 | 原计划由 DINO 岗位执行 #6/#7 | 按本次请求由用户侧接手完整复现、审计、表图与交接 | `part2_anomalydino/`、PR #18 |
+| Wild | 已有采集清单 | 补齐图片/mask 路径、命名、元数据与批次隔离规范；实拍未完成 | `docs/wild_采集清单.md` |
+| 报告 | Part 1 方法、表和失败案例草稿 | 准备 Part 2 结果、对比表和可视化；完整 CVPR 合稿仍待 Part 3 | `scripts/report_part2.py` |
 
-### Part 1 交接
+“本次用户侧”指你授权本会话执行的工作，AI 范围另见 [AI 使用记录](ai-usage.md)。
+环境工作是此前已合入的贡献。历史 A/B 岗位与聊天中的“你/他”不完全一致，
+后续人员分配以双方在 Issue 的实际认领为准。
 
-队友必须把自己的 `results_part1/references.json` 放到本地，或在数据准备完成后运行：
+## 3. 最重要的协议交接
+
+两种方法共享 `results_part1/references.json`，SHA-256：
+
+```text
+5918de6acb0f0d4849512ce2ce4e0ab46abf72e89804cdbf75321ab377563d53
+```
+
+- VisA 官方 `1cls` 六类，1/2/4/8-shot × seed 0/1/2，共 72 配置。
+- 每类正常训练图排序前 20 张只校准，参考选择排除它们；阈值为各配置正常校准分数的 95 分位。
+- 剩余图按 `files[seed*shot:(seed+1)*shot]` 取参考，DINO 不使用上游默认采样。
+- 两种方法均为 448×448 BICUBIC 方形输入；mask 最近邻缩放，正常图以全零 mask 参与像素评价。
+- CSV 固定 `file,label,score,threshold,pred,error`；分数大于阈值才判 NG。
+- 六类共 960 张测试图，每种完整方法产生 11,520 条逐图记录。
+
+队友若没有本地数据/结果，先下载 VisA 并运行准备脚本，再执行：
 
 ```powershell
 python scripts/generate_references.py
 python scripts/validate_part2_protocol.py
+Get-FileHash results_part1/references.json -Algorithm SHA256
 ```
 
-第二条命令会逐类逐 shot/seed 比对文件名、校准图排除情况和数据文件存在性。失败时 Part 2 会停止，不会悄悄改采样。若队友的 Part 1 结果使用了不同清单，应先共同确认并重跑受影响配置。
+清单生成是确定性的；已有不同清单会停止而非覆盖。若与队友既有清单不同，先核对
+文件名、划分和准备方式，再处理受影响结果。数据与原始结果不进 Git，拉代码后需自行准备。
 
-GPU 恢复后，队友在项目根目录运行完整 Part 2：
+### 本次修正与历史结果的关系
 
-```powershell
-conda activate D:\SteamLibrary\fewshot-envs\anomalydino
-$env:TORCH_HOME = 'D:\SteamLibrary\fewshot-envs\torch_cache'
-python -m part2_anomalydino.runner --device cuda:0 --data-root data/VisA_pytorch/1cls --references results_part1/references.json --results-dir results_part2
-python -m part2_anomalydino.summarize --results-dir results_part2
-```
+1. 队友最新默认聚合为 `max`；早期 `top1p` 是另一配置，不用作本次主对照。
+2. 原 AUROC/AP 对同分分数的处理依赖排序顺序；DINO 背景零分很多，必须按平均秩/共同阈值修复。
+3. 原宏平均标准差混入类别差异。现在先对每个 seed 的六类取宏平均，再对三个 seed 求样本标准差（`ddof=1`）。
+4. 队友草稿保留历史出处，正式合稿使用修正后的重跑表，不能直接混用。
 
-正式运行前先确认 `python -c "import torch; print(torch.cuda.is_available())"` 为 `True`；若为 `False`，运行器会在模型加载前停止。
+修正已写入契约并同步 Issue #3。参考集合、校准排除和 CSV 接口一致。
+Issue #3 继续 open，等待另一位成员复核；已提交交接信息不代表队友已确认。
 
-### 角色交接
+## 4. Part 2 实现范围及结果证据
 
-| 工作 | 当前主责 | 交接条件 |
+使用官方 AnomalyDINO、官方 DINOv2 ViT-S/14 权重及冻结特征。8 角度参考增强、
+PCA 测试/校准前景处理、CPU FAISS 精确最近邻、官方最高 floor(1%) patch 均值评分，
+以及官方插值和平滑均有记录。448 输入生成 32×32 patch 图。
+
+项目要求与基线统一方形几何，上游默认采用短边缩放，因此表述为
+**官方算法在项目公平协议下的适配复现**，不能与论文不同划分/分辨率的数字直接比较。
+
+环境位于 `D:\SteamLibrary\fewshot-envs\anomalydino`，共享 `general` 未改。
+权重和缓存也在 D 盘；数据、第三方克隆及原始结果被 Git 忽略。
+
+| 证据 | 本地位置 / 生成方式 |
+| --- | --- |
+| CPU 完整输出 | `results_part2/` |
+| GPU 独立输出 | `results_part2/gpu/` |
+| 新版 Part 1 max 对照 | `results_part1/summary_v1_corrected.json` |
+| 逐类/shot 均值与标准差 | `python -m part2_anomalydino.summarize` |
+| 参考、阈值、CSV、patch 分数及 sklearn 图像指标核对 | `python scripts/audit_part2.py` |
+| CPU/GPU 数值交叉核对 | `python scripts/compare_part2_devices.py` |
+| 报告、6 张实际困难图、LaTeX 比较表 | `python scripts/report_part2.py` |
+
+运行清单记录权重、数据内容、上游提交、runner/backend/共享指标源码哈希和命令。
+启动时任务分支仍有未提交变更，审计额外核对实际源码哈希与提交内容一致。
+CPU/GPU 浮点可能有小差异，分别评价，不能拼接两个设备的配置来凑 72 个。
+
+效率包括特征/PCA、检索和评分，排除解码、缓存读取与指标计算。特征时间在缓存首次
+建立时记录，检索按配置实测；CPU 峰值 GPU 显存为 `null`。部分实验同机并行，时间
+不能用于宣称独占硬件速度或 GPU/CPU 加速比。
+
+## 5. 对接后的下一步分工
+
+| 事项 | 下一步动作 | 负责/复核建议 |
 | --- | --- | --- |
-| Part 1 参考/校准/结果 | 队友（原主责 A） | 交付 `references.json`、summary 和代表 CSV |
-| Part 2 DINO 运行 | 本任务侧已完成代码接线，正式矩阵需 GPU | 队友环境确认后按同一清单跑 #6/#7 |
-| Part 3 改进、消融、效率 | 队友 | 基于 Part 2 原始结果，保留未改动 DINO 对照 |
-| Wild 采集与 mask | 我 | 按 `docs/wild_采集清单.md` 命名、记录和存放 |
-| CVPR 报告 | 我主笔，队友供表格 | Part 2/3 结果、消融与效率表交付后合并 |
+| #3 协议 | 复核清单哈希、校准排除、同分指标与 seed 标准差 | 队友复核 PR，双方确认 |
+| #6/#7 Part 2 | 根据报告及本地结果验收 | 本次用户侧交付，队友审查 |
+| #8/#9 Part 3 | 一个改进、冻结验证规则、保留未改动 DINO 对照、消融与效率 | 改进岗位主责，双方确认 |
+| #10 Wild | 人工拍图，可分批交给另一位标 mask，检查命名/尺寸/批次 | 按转述由 Wild/报告侧承接，实际认领待确认 |
+| #12 报告 | 合并 Part 1 方法和 24 案例，使用新版对照表，补 Part 3 表与引用 | 报告侧主笔，实验侧供表并校对 |
+| #13 demo | 接入分数、固定阈值、热力图，制作 `anomaly_demo.zip` | demo 岗位 |
+| #14 提交 | 截止日、公开仓库、最终文件与 Canvas 入口 | 两人共同 |
 
-## 仍需共同确认老师的事项
+Part 3 不能只写计划：课程要求实现一个改进并受控比较。Part 2 测试错误用于最终失败
+分析；后续方案选择/超参校准仍使用训练/校准数据，避免反复对同一测试集挑最高分。
 
-Issue #1 和 #3 仍是 open，不能自行假设：截止日期与提交形式、AnomalyCLIP 是否必做、校准图是否计入 shot。当前 PDF 的文字是 VisA 六类唯一必做，AnomalyCLIP 与 AP/AUPRO 为可选；如果老师口头要求不同，应把确认结果写回 Issue 和 `docs/contracts.md` 后再冻结正式矩阵。
+## 6. Wild mask 和报告合稿交接
 
-## Wild mask 交接
+异常图：`data/Wild/<物体>/test/bad/<物体>_<缺陷>_<序号>.jpg`；mask：
+`data/Wild/<物体>/ground_truth/bad/<同主名>.png`。mask 为 0/255 单通道、与原图同尺寸。
+`data/Wild/metadata.csv` 至少记录 split、标签、缺陷、光照、视角、背景、设备和 batch。
+同一物体/连拍批次不跨参考、校准和测试重复。Wild 采集规模是组内计划，不能复用 VisA 清单。
+原始照片和 mask 不提交 Git，成员间通过约定的私有文件渠道交换。
 
-我负责拍摄日常物体数据。异常图片命名为 `{物体}_{缺陷类型}_{序号}.jpg`，mask 使用同一主名的 `.png`，图像和 mask 同尺寸；记录缺陷类型、光照、视角、背景和设备。若队友协助标注，直接在相同相对目录生成同名 PNG，不把原始图像或 mask 提交 Git。
+Part 1 草稿的方法描述和失败分析可并入 CVPR 模板；历史表换为本次修正表。
+Part 2 报告和 LaTeX 对照表是合稿材料，完整 6–8 页 CVPR 最终稿还需要 Part 3
+方法/消融、全篇引用、贡献说明和两人审阅。
 
-## 完成标准
+## 7. 课程口径与未完成事项
 
-Part 2 只有在六类 × 4 shot × 3 seed 的 72 个配置均有原始 CSV/JSON、统一指标和效率记录，且与 Part 1 使用同一参考清单后，才能称为完成。当前状态是“代码和环境完成、正式数据与 GPU 阻塞、结果未完成”。
+当前 PDF 第 5.1–5.2、6.1–6.2 节明确：AnomalyCLIP 可选，前 20 张只校准，
+VisA 六类唯一必做，GPU 推荐但未强制。实际截止日及课堂补充要求需两人向老师确认，
+写回 [Issue #1](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/issues/1)。本次未代发消息给老师。
+
+技术部分：Part 1 已实现，Part 2 正在完成验收，Part 3 未实施。课程最终交付：完整报告、
+demo、公开仓库和最终提交均未完成。Wild 为扩展计划，AnomalyCLIP 已准备环境和官方提示
+检查点，尚未评价。不能用“2/3 技术部分”换算整个项目的精确完成百分比。
+
+GitHub 交付采用 [PR #18](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/pull/18)，
+由同伴审查后合并，保持 Issue #3 的协议复核入口。数据、权重、完整 CSV 和缓存均不上传。

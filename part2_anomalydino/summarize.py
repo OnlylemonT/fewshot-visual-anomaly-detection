@@ -1,4 +1,4 @@
-"""Aggregate Part 2 JSON records without mixing categories and seeds."""
+"""Require the complete 72-configuration matrix, then aggregate by seed."""
 from __future__ import annotations
 
 import argparse
@@ -8,29 +8,43 @@ from pathlib import Path
 
 import numpy as np
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--results-dir", default="results_part2")
-args = parser.parse_args()
-root = Path(args.results_dir)
-records = []
-for path in sorted(root.glob("*_shot*_seed*.json")):
-    records.append(json.loads(path.read_text(encoding="utf-8")))
-if not records:
-    raise SystemExit(f"No Part 2 JSON records found in {root}")
+from part1_baseline.config import CATEGORIES, SEEDS, SHOTS
 
-rows = []
-for shot in sorted({int(r["shot"]) for r in records}):
-    group = [r for r in records if int(r["shot"]) == shot]
-    for metric in ("image_auroc", "image_ap", "pixel_auroc"):
-        per_seed = []
-        for seed in sorted({int(r["seed"]) for r in group}):
-            seed_group = [r[metric] for r in group if int(r["seed"]) == seed]
-            per_seed.append(float(np.mean(seed_group)))
-        rows.append({"shot": shot, "metric": metric, "mean": float(np.mean(per_seed)), "std_across_seed_macro": float(np.std(per_seed, ddof=1)) if len(per_seed) > 1 else float("nan"), "seed_macro_values": per_seed})
-out = root / "summary_by_shot.csv"
-with out.open("w", newline="", encoding="utf-8") as fh:
-    writer = csv.DictWriter(fh, fieldnames=["shot", "metric", "mean", "std_across_seed_macro", "seed_macro_values"])
-    writer.writeheader()
-    writer.writerows(rows)
-(root / "summary_by_shot.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
-print(f"Wrote {out}")
+
+def aggregate(records):
+    keyed = {(r["category"], r["shot"], r["seed"]): r for r in records}
+    expected = {(c, k, s) for c in CATEGORIES for k in SHOTS for s in SEEDS}
+    if set(keyed) != expected or len(records) != len(expected):
+        raise ValueError(f"Require exactly 72 configurations; missing={sorted(expected-set(keyed))}")
+    rows = []
+    for shot in SHOTS:
+        for metric in ("image_auroc", "image_ap", "pixel_auroc"):
+            for category in [*CATEGORIES, "MACRO"]:
+                if category == "MACRO":
+                    values = [float(np.mean([keyed[(c, shot, s)][metric] for c in CATEGORIES])) for s in SEEDS]
+                else:
+                    values = [float(keyed[(category, shot, s)][metric]) for s in SEEDS]
+                rows.append({"shot": shot, "category": category, "metric": metric,
+                             "mean": float(np.mean(values)), "std": float(np.std(values, ddof=1)),
+                             "seed0": values[0], "seed1": values[1], "seed2": values[2]})
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--results-dir", type=Path, default=Path("results_part2"))
+    args = parser.parse_args()
+    records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(args.results_dir.glob("*_shot*_seed*.json"))]
+    rows = aggregate(records)
+    with (args.results_dir / "summary_by_shot.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    (args.results_dir / "summary_by_shot.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    for row in rows:
+        if row["category"] == "MACRO":
+            print(f"shot={row['shot']} {row['metric']}: {row['mean']:.6f} +/- {row['std']:.6f}")
+
+
+if __name__ == "__main__":
+    main()

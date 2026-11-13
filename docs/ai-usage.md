@@ -34,7 +34,8 @@
 ### 同日补充：文献梳理与官方复现可行性核查
 
 工具：Codex（GPT-6）。用途：核对原始 PDF、仓库实现、显卡与 PyTorch 环境，以及
-AnomalyDINO 官方公开代码；形成 [可行性核查](reproduction_feasibility.md)。核验方式：
+AnomalyDINO 官方公开代码；形成仅保存在本地的 `docs/reproduction_feasibility.md`。
+该历史核查未上传，且课程口径已在 2026-11-12 记录中更正。核验方式：
 只读获取官方提交 `b9d1c2648e3a5247437d4d953d907a8f3d994457` 的相关实现，查询
 显卡及 CUDA 可用性，用合成同分样本与 scikit-learn 交叉验证 AUROC/AP。确认当前
 PyTorch 为 CPU 版、缺少 FAISS，现有指标同分处理与整体标准差存在问题，尚未修复。
@@ -71,4 +72,17 @@ AnomalyDINO 额外通过 CPU FAISS 合成检索。FAISS 1.8 的 Windows OpenMP �
 正式数据与 72 配置尚未完成。影响范围：`part2_anomalydino/`、`scripts/`、
 `docs/architecture.md`、`README.md`、项目进度文档与本记录。未修改 Part 1 算法、
 评价口径或默认参考清单；没有使用 DINO 默认采样，没有运行正式模型推理或用测试标签选阈值。
+
+同日继续：已合入队友 `main@1920600` 的 Part 1 max 聚合默认配置，下载官方 DINOv2
+代码与 ViT-S/14 权重，实际运行 candle 单配置并启动完整 72 配置 CPU 矩阵。因用户
+终端也无法访问 GPU，CPU 设备与 GPU 显存未测量状态均显式记录。修复共享指标同分
+缺陷、宏平均的跨 seed 标准差，并启动修正指标后的 v1 基线重跑。协议已同步 Issue #3，
+清单/校准/输出六列不变。最终结果以配置 JSON、CSV、审计和报告为准。
+
+同日 GPU 排查更正：受限进程和用户普通 PowerShell 最初访问失败；提升权限后
+`nvidia-smi` 显示 RTX 4060 设备状态正常，既有 DINO 环境实际 CUDA 运算通过。
+另启动 GPU 全矩阵，保存至 `results_part2/gpu/`，不与 CPU 配置混合。新增设备比较
+工具、实际阈值 FPR/FNR 表、困难图和 LaTeX 表生成，补齐队友交接及 Wild mask 规范。
+核对 PDF 第 5.1–5.2 节并更正文档：CLIP 可选、20 张正常图只校准。
+共享指标的 50 组离散分数与 sklearn 交叉验证、5 项边界测试已通过；完整实验验收记录随后补充。
 
