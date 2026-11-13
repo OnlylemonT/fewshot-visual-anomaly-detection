@@ -6,6 +6,8 @@
 本仓库；随后按队友要求完善基线：实现 ECC 平移对齐、梯度/多线索差分与 max/p999 聚合，
 做受控消融后把默认配置定为“不对齐 + RGB 强度差 + max 聚合”。影响范围：`part1_baseline/`、
 `scripts/`、`docs/`、`README.md` 及本地结果。
+随后又基于逐图分数整理了 ≥20 个失败案例分类（`docs/part1_failure_analysis.md`），
+并同步 main、关闭已完成的 Issue。
 人工核验方式：复现命令见 [README](../README.md)，指标口径见 [contracts.md](contracts.md)；
 结果需由组员从干净环境重跑代表配置核对。
 
