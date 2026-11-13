@@ -86,3 +86,11 @@ AnomalyDINO 额外通过 CPU FAISS 合成检索。FAISS 1.8 的 Windows OpenMP �
 核对 PDF 第 5.1–5.2 节并更正文档：CLIP 可选、20 张正常图只校准。
 共享指标的 50 组离散分数与 sklearn 交叉验证、5 项边界测试已通过；完整实验验收记录随后补充。
 
+最终核验：Part 1 max/修正指标、CPU DINO、GPU DINO 各完整 72 配置。两套 DINO 各
+11,520 条逐图记录与 11,520 张 patch 图均通过全量审计；图像 AUROC/AP 对 sklearn、
+官方 patch 评分、阈值和清单逐项通过。真实 candle 全像素 AUROC 与 sklearn 差小于
+1e-14。CPU/GPU 全记录 OK/NG 分歧为 0，最大图像 AUROC 差 0.0001；GPU 原生退出码为 0，
+断点续跑复用 72 配置。生成并逐张查看六张带局部放大的困难图；输出中文报告、LaTeX 表
+与仅保留本地的交接包，更新 PR #18 和协作 Issue。没有运行 Part 3 或 AnomalyCLIP 评价，
+没有拍摄 Wild 实物、联系老师或提交课程最终作业。后续正式课程交付仍需两人复核。
+

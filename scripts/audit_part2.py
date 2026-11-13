@@ -44,10 +44,18 @@ def main():
                 result = json.loads((args.results_dir / f"{name}.json").read_text(encoding="utf-8"))
                 assert summary_by_key[(category, shot, seed)] == result
                 assert result["run_id"] == manifest["run_id"]
+                assert result["device"] == manifest["device"]
+                for field in ("mean_feature_seconds", "mean_scoring_seconds", "mean_inference_seconds"):
+                    assert np.isfinite(result[field]) and result[field] > 0
+                if result["device"] == "cpu":
+                    assert result["peak_gpu_memory_bytes"] is None
+                else:
+                    assert result["peak_gpu_memory_bytes"] > 0
                 assert result["reference_files"] == refs[category][f"shot{shot}_seed{seed}"]
                 assert result["calibration_files"] == train[:20]
                 assert not set(result["reference_files"]).intersection(train[:20])
                 threshold = float(np.percentile(result["calibration_scores"], 95))
+                assert len(result["calibration_scores"]) == 20 and np.isfinite(threshold)
                 assert threshold == result["threshold"]
                 with (args.results_dir / f"{name}_scores.csv").open(encoding="utf-8", newline="") as stream:
                     reader = csv.DictReader(stream)

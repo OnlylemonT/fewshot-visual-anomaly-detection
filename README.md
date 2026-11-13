@@ -4,8 +4,8 @@
 AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复现的公开代码与
 交互 demo。
 
-**当前阶段：Part 1 基线已实现并跑完 72 个配置（6 类 × 4 shot × 3 seed）；Part 2/3
-待推进。** 数据、权重与原始结果不提交到 Git，按下方说明本地生成。
+**当前阶段：Part 1 基线和 Part 2 AnomalyDINO 均已实现并跑完 72 个配置
+（6 类 × 4 shot × 3 seed）；Part 3 待实施。** 数据、权重与原始结果不提交到 Git，按下方说明本地生成。
 
 ## 项目入口
 
@@ -26,6 +26,8 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 | Part 1 报告草稿（可贴 CVPR 模板） | [报告草稿](docs/part1_report_draft.md) |
 | 两个官方模型的本地环境、版本与检查 | [复现环境配置](docs/reproduction_setup.md) |
 | Part 2 协议驱动运行器与当前进度 | [Part 2 / 项目进度](docs/project_status_20261113.md) |
+| Part 2 正式对照表、效率与六张困难样例 | [Part 2 实验报告](docs/part2_report.md) |
+| 可并入 CVPR 的 Part 1/2 比较表 | [LaTeX 表](docs/part2_comparison_table.tex) |
 | Wild 自采集清单 | [采集清单](docs/wild_采集清单.md) |
 
 GitHub 的 [Issues](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/issues)
@@ -121,6 +123,19 @@ python scripts/report_part2.py
 准确性评价包含全部正常和异常测试图及 mask。CPU 测量与 GPU 效率不能混报，GPU 未测时
 显存记录为 `null`。输入采用与基线共同的 448×448 方形协议，属于项目协议适配复现，
 与上游默认短边缩放不同。AnomalyCLIP 已配环境但未评测，它是课程可选扩展。
+
+本次还单独完成 GPU 运行，完整复现/核对命令为：
+
+```powershell
+python -m part2_anomalydino.runner --device cuda:0 --results-dir results_part2/gpu
+python -m part2_anomalydino.summarize --results-dir results_part2/gpu
+python scripts/audit_part2.py --results-dir results_part2/gpu
+python scripts/compare_part2_devices.py
+python scripts/report_part2.py --results-dir results_part2/gpu
+```
+
+设备比较要求 CPU 和 GPU 两套完整结果均已通过审计，不会混用配置。若普通终端无法
+访问 GPU，先在有权限的终端核查 `nvidia-smi` 与 PyTorch CUDA 实际运算。
 
 ## 目录规划
 
