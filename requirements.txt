@@ -3,6 +3,10 @@ numpy
 Pillow
 opencv-python-headless
 
+# Part 1b (PatchCore-lite classical baseline) additionally needs:
+torch
+torchvision
+
 # Needed from Part 2 onward (AnomalyDINO / DINOv2 reproduction).
 # torch
 # torchvision
