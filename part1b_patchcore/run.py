@@ -34,8 +34,6 @@ from part1_baseline.dataset import category_paths, list_sorted_files, select_ref
 from part1_baseline.metrics import aggregate_score, average_precision_score, roc_auc_score
 from part1_baseline.preprocess import gaussian_smooth
 
-RESOLUTION = 224
-
 WEIGHTS = {
     "resnet18": torchvision.models.ResNet18_Weights.IMAGENET1K_V1,
     "resnet34": torchvision.models.ResNet34_Weights.IMAGENET1K_V1,
@@ -46,10 +44,12 @@ WEIGHTS = {
 class Extractor:
     """Frozen ImageNet CNN that returns L2-normalized patch features."""
 
-    def __init__(self, backbone: str, layer: str, cache_dir: str, device: str = "cpu"):
+    def __init__(self, backbone: str, layer: str, cache_dir: str, device: str = "cpu",
+                 resolution: int = 224):
         weights = WEIGHTS[backbone]
         model = getattr(torchvision.models, backbone)(weights=weights)
         model.eval().requires_grad_(False).to(device)
+        self.resolution = resolution
         self._out = None
 
         def hook(_m, _i, out):
@@ -62,7 +62,7 @@ class Extractor:
         os.makedirs(cache_dir, exist_ok=True)
         self.transform = transforms.Compose([
             transforms.Resize(
-                (RESOLUTION, RESOLUTION),
+                (resolution, resolution),
                 interpolation=transforms.InterpolationMode.BICUBIC,
                 antialias=True,
             ),
@@ -91,8 +91,11 @@ class Extractor:
 
 
 class PatchCoreBaseline:
-    def __init__(self, extractor: Extractor, reference_paths: list[str]):
+    def __init__(self, extractor: Extractor, reference_paths: list[str], sigma: float = 4.0,
+                 upsample: str = "bilinear"):
         self.extractor = extractor
+        self.sigma = sigma
+        self.upsample = upsample
         feats = [extractor.extract(p)[0] for p in reference_paths]
         self.bank = np.concatenate(feats, axis=0).astype(np.float32)
 
@@ -100,18 +103,20 @@ class PatchCoreBaseline:
         feats, H, W = self.extractor.extract(path)
         sim = feats @ self.bank.T
         dist = (1.0 - sim.max(axis=1)).reshape(H, W).astype(np.float32)
+        interp = cv2.INTER_NEAREST if self.upsample == "nearest" else cv2.INTER_LINEAR
         dist448 = cv2.resize(dist, (PIXEL_EVAL_SIZE, PIXEL_EVAL_SIZE),
-                             interpolation=cv2.INTER_LINEAR)
-        smooth = gaussian_smooth(dist448)
+                             interpolation=interp)
+        smooth = gaussian_smooth(dist448, sigma=self.sigma)
         score = aggregate_score(smooth, "max")
         return score, smooth
 
 
 def evaluate_config(extractor, data_root, category, shot, seed, ref_files,
-                    calibration_files, results_dir, tag):
+                    calibration_files, results_dir, tag, sigma, upsample):
     paths = category_paths(data_root, category)
     baseline = PatchCoreBaseline(
-        extractor, [os.path.join(paths["train_good"], f) for f in ref_files]
+        extractor, [os.path.join(paths["train_good"], f) for f in ref_files],
+        sigma=sigma, upsample=upsample,
     )
 
     cal_scores = [baseline.score(os.path.join(paths["train_good"], f))[0] for f in calibration_files]
@@ -170,8 +175,11 @@ def evaluate_config(extractor, data_root, category, shot, seed, ref_files,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Part 1b PatchCore-lite baseline")
-    parser.add_argument("--backbone", default="resnet34", choices=list(WEIGHTS))
-    parser.add_argument("--layer", default="layer3", choices=["layer2", "layer3"])
+    parser.add_argument("--backbone", default="resnet18", choices=list(WEIGHTS))
+    parser.add_argument("--layer", default="layer2", choices=["layer1", "layer2", "layer3"])
+    parser.add_argument("--resolution", type=int, default=224)
+    parser.add_argument("--sigma", type=float, default=4.0)
+    parser.add_argument("--upsample", default="bilinear", choices=["bilinear", "nearest"])
     parser.add_argument("--data-root", default=os.path.join(PROJECT_ROOT, "data", "VisA_pytorch", "1cls"))
     parser.add_argument("--categories", nargs="+", default=None)
     parser.add_argument("--shots", nargs="+", type=int, default=SHOTS)
@@ -186,8 +194,10 @@ def main() -> None:
          if os.path.isdir(os.path.join(args.data_root, d)) and d in [
              "candle", "capsules", "cashew", "chewinggum", "fryum", "pipe_fryum"]}
     )
-    cache_dir = os.path.join(args.results_dir, "features", f"{args.backbone}_{args.layer}")
-    extractor = Extractor(args.backbone, args.layer, cache_dir, args.device)
+    cache_dir = os.path.join(args.results_dir, "features",
+                             f"{args.backbone}_{args.layer}_{args.resolution}")
+    extractor = Extractor(args.backbone, args.layer, cache_dir, args.device,
+                          resolution=args.resolution)
 
     os.makedirs(args.results_dir, exist_ok=True)
     summary = []
@@ -202,12 +212,14 @@ def main() -> None:
                 t0 = time.time()
                 metrics = evaluate_config(
                     extractor, args.data_root, category, shot, seed, ref_files,
-                    calibration_files, args.results_dir, args.tag,
+                    calibration_files, args.results_dir, args.tag, args.sigma, args.upsample,
                 )
                 dt = time.time() - t0
                 metrics.update(category=category, shot=shot, seed=seed,
                                wall_seconds=round(dt, 2), backbone=args.backbone,
-                               layer=args.layer, reference_files=ref_files)
+                               layer=args.layer, resolution=args.resolution,
+                               sigma=args.sigma, upsample=args.upsample,
+                               reference_files=ref_files)
                 summary.append(metrics)
                 print(f"  shot={shot} seed={seed}  imgAUROC={metrics['image_auroc']:.4f}  "
                       f"pxAUROC={metrics['pixel_auroc']:.4f}  AP={metrics['image_ap']:.4f}  "
