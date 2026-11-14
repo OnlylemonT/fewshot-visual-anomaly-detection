@@ -1,9 +1,12 @@
 """Protocol/metric edge cases that would invalidate a Part1/Part2 comparison."""
 import copy
+from contextlib import redirect_stdout
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from sklearn.metrics import average_precision_score as sklearn_ap
@@ -57,6 +60,24 @@ class ReferenceTests(unittest.TestCase):
 
 
 class AggregationTests(unittest.TestCase):
+    def test_baseline_summary_rejects_duplicate_and_wrong_categories(self):
+        from part1_baseline.config import CATEGORIES, SHOTS, SEEDS
+        from part1_baseline.summarize import main
+        records = [{"category": c, "shot": k, "seed": s,
+                    "image_auroc": .7, "pixel_auroc": .8}
+                   for c in CATEGORIES for k in SHOTS for s in SEEDS]
+        wrong_categories = copy.deepcopy(records)
+        for record in wrong_categories:
+            if record["category"] == CATEGORIES[0]:
+                record["category"] = "unexpected_category"
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "summary_review.json"
+            argv = ["summarize", "--results-dir", folder, "--tag", "review"]
+            for invalid in (records + [records[0]], wrong_categories):
+                target.write_text(json.dumps(invalid), encoding="utf-8")
+                with patch("sys.argv", argv), self.assertRaises(ValueError), redirect_stdout(io.StringIO()):
+                    main()
+
     def test_category_variance_is_not_seed_variance(self):
         from part1_baseline.config import CATEGORIES, SHOTS, SEEDS
         from part2_anomalydino.summarize import aggregate

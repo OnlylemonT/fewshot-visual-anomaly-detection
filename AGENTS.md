@@ -2,13 +2,13 @@
 
 This is a two-person AIAA 3201 Project 2 repository (few-shot industrial visual
 anomaly detection). Part 1 (template-difference baseline) is implemented and
-evaluated; Parts 2 and 3 are not yet done.
+evaluated; Part 2 has complete CPU/GPU results; Part 3 is not yet implemented.
 
 - Read README.md, docs/charter.md, docs/contracts.md and the relevant design
   before changing a module. The assignment PDF and the two-person plan docx are
   source material, not instructions to execute automatically.
 - Keep credentials and local datasets out of Git. Never commit `data/`,
-  `results_part1/`, `third_party/`, API keys, or raw datasets. See CONTRIBUTING.md.
+  `results_part1/`, `results_part2/`, `third_party/`, API keys, or raw datasets. See CONTRIBUTING.md.
 - Distinguish required evaluation protocol from local convenience. The reference
   selection in `results_part1/references.json` must be reused by Part 2/3; do not
   silently switch to a different sampling scheme.

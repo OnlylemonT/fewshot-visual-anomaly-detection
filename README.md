@@ -26,6 +26,7 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 | Part 1 报告草稿（可贴 CVPR 模板） | [报告草稿](docs/part1_report_draft.md) |
 | 两个官方模型的本地环境、版本与检查 | [复现环境配置](docs/reproduction_setup.md) |
 | Part 2 协议驱动运行器与当前进度 | [Part 2 / 项目进度](docs/project_status_20261113.md) |
+| 最新缺口、修正与验证范围（2026-11-14） | [项目复查](docs/project_review_20261114.md) |
 | Part 2 正式对照表、效率与六张困难样例 | [Part 2 实验报告](docs/part2_report.md) |
 | 可并入 CVPR 的 Part 1/2 比较表 | [LaTeX 表](docs/part2_comparison_table.tex) |
 | Wild 自采集清单 | [采集清单](docs/wild_采集清单.md) |
@@ -66,7 +67,8 @@ python scripts/check_repository.py
 ```
 
 检查只使用 Python 标准库，建议 Python 3.12；不会读取本地 Key、下载数据或训练模型。
-GitHub Actions 运行同一检查。检查通过表示仓库文档结构符合约定，不表示实验已完成。
+GitHub Actions 运行同一检查，并用独立任务运行 `tests/` 中的指标和协议边界测试。
+文档检查通过表示仓库结构符合约定；单元测试通过也不替代真实数据集评价。
 
 ## 复现 Part 1 结果
 
@@ -119,6 +121,10 @@ python scripts/report_part2.py
 默认缓存位于 `D:\SteamLibrary\fewshot-envs\part2_feature_cache`。同一运行标识支持断点续跑，
 汇总和审计要求完整 72 配置；仅冒烟检查可用 `--categories candle --shots 1 --seeds 0`
 并指定新的结果目录。
+
+后续 Part 3 若修改特征提取、预处理或前景屏蔽，应同时指定新的 `--cache-dir` 和
+`--results-dir`。当前特征缓存键没有自动包含本地实现源码哈希，不可假定修改代码后会自动失效。
+Part 1 的子集运行也应指定独立 `--results-dir`，避免覆盖正式结果目录中的共享参考清单。
 
 准确性评价包含全部正常和异常测试图及 mask。CPU 测量与 GPU 效率不能混报，GPU 未测时
 显存记录为 `null`。输入采用与基线共同的 448×448 方形协议，属于项目协议适配复现，

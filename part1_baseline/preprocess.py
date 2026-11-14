@@ -17,11 +17,11 @@ def load_rgb(path: str) -> np.ndarray:
 
 
 def prepare_image(img: np.ndarray, size: int = RESOLUTION) -> np.ndarray:
-    """Resize to (size, size) with BICUBIC, mirroring AnomalyDINO 'agnostic'.
+    """Resize to the project's shared square geometry with PIL BICUBIC.
 
-    AnomalyDINO resizes the shorter edge to `size` and then crops to a multiple
-    of the ViT patch size. VisA images are square, so a direct square resize is
-    equivalent. Returns a float32 RGB array in [0, 255].
+    Original VisA images are not necessarily square. Upstream AnomalyDINO
+    resizes the shorter edge and crops to patch multiples; our Part 2 adapter
+    uses this square geometry for comparison. Returns RGB float32 in [0, 255].
     """
     pil = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     pil = pil.resize((size, size), Image.BICUBIC)

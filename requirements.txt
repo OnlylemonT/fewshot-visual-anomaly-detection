@@ -1,4 +1,4 @@
-# Part 1 baseline runs with just these two packages.
+# Part 1 baseline dependencies (including OpenCV for image operations).
 numpy
 Pillow
 opencv-python-headless

@@ -130,6 +130,8 @@ def main():
               "- 特征计时含预处理、GPU/CPU前向、传回CPU和PCA，CUDA前后同步；FAISS检索固定在CPU。测试以外的参考库构建时间另存配置JSON。",
               "- GPU峰值为 PyTorch 已分配张量显存的配置最大值，不包含驱动/运行库；参考库为 8192×shot 个 384维 float32 patch，CPU索引内存另列。",
               "- 同机 CPU 基线和 CPU DINO 在部分时间段并行，以下为实际工作负载计时，不能当作独占设备的速度上限或 GPU/CPU 加速比。", "",
+              "- 2026-11-14 复查：配置会复用缓存，某些配置统计显存期间没有实际前向；这些峰值属于本次运行过程，不保证每配置都覆盖一次完整无缓存前向。",
+              "  正式效率比较仍需固定设备、预热和计时边界，独立测量未缓存推理的时间与显存，并补 Part 1/Part 3 对照；本表保留为已记录的运行数据。", "",
               "| shot | 特征+PCA ms/图 | 检索+评分 ms/图 | 两项合计 ms/图 | 峰值GPU MiB（配置最大） | 记忆库 MiB |", "| --- | --- | --- | --- | --- | --- |"]
     for shot in [1, 2, 4, 8]:
         group = [r for r in dino if r["shot"] == shot]
@@ -151,6 +153,7 @@ def main():
               f"- 官方 AnomalyDINO 提交：`{identity['official_commit']}`；DINOv2：`{identity['dinov2_commit']}`。",
               f"- 预训练权重 SHA-256：`{identity['weights_sha256']}`。",
               f"- 审计：{audit['configs']} 配置、{audit['image_records']} 逐图记录、{audit['patch_maps']} 原始 patch 图。",
+              "- 审计覆盖全部图像 AUROC/AP、patch 评分与输出一致性；不会重算全部 72 配置的像素 AUROC。此前另有 candle 单配置全像素对 sklearn 交叉核对，不能表述为全部像素指标都独立交叉验证。",
               f"- 运行标识：`{identity['run_id']}`；数据内容 SHA-256：`{identity['dataset_sha256']}`。",
               "- 运行启动时处于任务分支的未提交开发状态；运行清单保存实际执行的 runner/backend/共享指标源码哈希，审计核对其与提交内容一致。",
               f"- 本报告原始 JSON/CSV/32×32图、完整命令和代码哈希：本地 `{args.results_dir.as_posix()}/`；新版基线：`results_part1/summary_v1_corrected.json`。",
