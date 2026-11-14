@@ -92,15 +92,23 @@ class Extractor:
 
 class PatchCoreBaseline:
     def __init__(self, extractor: Extractor, reference_paths: list[str], sigma: float = 4.0,
-                 upsample: str = "bilinear"):
+                 upsample: str = "bilinear", dim: int = 0):
         self.extractor = extractor
         self.sigma = sigma
         self.upsample = upsample
+        self.dim = dim
         feats = [extractor.extract(p)[0] for p in reference_paths]
-        self.bank = np.concatenate(feats, axis=0).astype(np.float32)
+        self.bank = np.concatenate(feats, axis=0)
+        if dim > 0:
+            self.bank = self.bank[:, :dim]
+        self.bank = self.bank / (np.linalg.norm(self.bank, axis=1, keepdims=True) + 1e-12)
+        self.bank = self.bank.astype(np.float32)
 
     def score(self, path: str) -> tuple[float, np.ndarray]:
         feats, H, W = self.extractor.extract(path)
+        if self.dim > 0:
+            feats = feats[:, :self.dim]
+        feats = feats / (np.linalg.norm(feats, axis=1, keepdims=True) + 1e-12)
         sim = feats @ self.bank.T
         dist = (1.0 - sim.max(axis=1)).reshape(H, W).astype(np.float32)
         interp = cv2.INTER_NEAREST if self.upsample == "nearest" else cv2.INTER_LINEAR
@@ -112,11 +120,11 @@ class PatchCoreBaseline:
 
 
 def evaluate_config(extractor, data_root, category, shot, seed, ref_files,
-                    calibration_files, results_dir, tag, sigma, upsample):
+                    calibration_files, results_dir, tag, sigma, upsample, dim):
     paths = category_paths(data_root, category)
     baseline = PatchCoreBaseline(
         extractor, [os.path.join(paths["train_good"], f) for f in ref_files],
-        sigma=sigma, upsample=upsample,
+        sigma=sigma, upsample=upsample, dim=dim,
     )
 
     cal_scores = [baseline.score(os.path.join(paths["train_good"], f))[0] for f in calibration_files]
@@ -180,6 +188,7 @@ def main() -> None:
     parser.add_argument("--resolution", type=int, default=224)
     parser.add_argument("--sigma", type=float, default=4.0)
     parser.add_argument("--upsample", default="bilinear", choices=["bilinear", "nearest"])
+    parser.add_argument("--dim", type=int, default=20, help="Truncate feature channels (0 = full)")
     parser.add_argument("--data-root", default=os.path.join(PROJECT_ROOT, "data", "VisA_pytorch", "1cls"))
     parser.add_argument("--categories", nargs="+", default=None)
     parser.add_argument("--shots", nargs="+", type=int, default=SHOTS)
@@ -212,13 +221,13 @@ def main() -> None:
                 t0 = time.time()
                 metrics = evaluate_config(
                     extractor, args.data_root, category, shot, seed, ref_files,
-                    calibration_files, args.results_dir, args.tag, args.sigma, args.upsample,
+                    calibration_files, args.results_dir, args.tag, args.sigma, args.upsample, args.dim,
                 )
                 dt = time.time() - t0
                 metrics.update(category=category, shot=shot, seed=seed,
                                wall_seconds=round(dt, 2), backbone=args.backbone,
                                layer=args.layer, resolution=args.resolution,
-                               sigma=args.sigma, upsample=args.upsample,
+                               sigma=args.sigma, upsample=args.upsample, dim=args.dim,
                                reference_files=ref_files)
                 summary.append(metrics)
                 print(f"  shot={shot} seed={seed}  imgAUROC={metrics['image_auroc']:.4f}  "
