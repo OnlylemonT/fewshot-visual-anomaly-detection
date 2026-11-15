@@ -79,3 +79,15 @@ GPU 峰值是 PyTorch 已分配张量峰值，CPU 记忆库单列特征载荷，
 引用：Roth et al., *Towards Total Recall in Industrial Anomaly Detection*, CVPR 2022；
 He et al., *Deep Residual Learning for Image Recognition*, CVPR 2016；
 torchvision ImageNet-1K 预训练权重；VisA / SPot-the-Difference（Zou et al., ECCV 2022）。
+
+## 2026-11-15 本机完成证据
+
+9 项本地协议/检索/回放/精确像素计数测试通过；新方法完整 72 配置、11,520 条分数和
+11,520 张 patch 图通过审计，所有像素指标从保存图重新核对。8-shot 图像 AUROC
+`0.6646±0.0101`，像素 AUROC `0.8739±0.0008`；没有重现原 PR 描述的约 0.88 图像成绩。
+这不构成任意 70% 门槛，也不能抵充 Part 3；正式表使用共同协议下的实际结果。
+
+六张三方法对照图、正式表与 21 个当前模板差分案例已更新。清理了 147 项旧无版本产物
+与旧交接包，保留数据、参考与有效的必做方法结果。私下交接包为本地
+`results_part1b/current_three_method_outputs.zip`，含表、逐图分数、身份、审计和代表图，
+不含数据集、权重或全量 patch 图；已核对 ZIP CRC 与逐文件 SHA-256。
