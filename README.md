@@ -28,6 +28,8 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 | Part 2 协议驱动运行器与当前进度 | [Part 2 / 项目进度](docs/project_status_20261113.md) |
 | Part 2 正式对照表、效率与六张困难样例 | [Part 2 实验报告](docs/part2_report.md) |
 | 可并入 CVPR 的 Part 1/2 比较表 | [LaTeX 表](docs/part2_comparison_table.tex) |
+| 附加 PatchCore-lite 的范围、修正与运行 | [Part 1b 设计与审查](docs/part1b_design.md) |
+| 模板差分 / PatchCore-lite / DINO 的新表与图 | [三方法比较](docs/part1b_report.md) |
 | Wild 自采集清单 | [采集清单](docs/wild_采集清单.md) |
 
 GitHub 的 [Issues](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/issues)
@@ -78,16 +80,20 @@ tar -xf data/VisA_20220922.tar -C data
 python scripts/prepare_data_6cls.py
 
 # 2) 跑全网格（CPU 即可，约 15 分钟；--examples 生成三连图）
-python -m part1_baseline.run --examples
+python -m part1_baseline.run --tag v1_corrected --aggregation max --examples
 
 # 3) 聚合均值±标准差
-python -m part1_baseline.summarize
+python -m part1_baseline.summarize --tag v1_corrected
 ```
 
 数据下载与准备的完整说明见 [data/README.md](data/README.md)，结果含义见
 [results_part1/README.md](results_part1/README.md)。
 
 ## 复现 Part 2（AnomalyDINO）
+
+另有可选的 ResNet18 PatchCore-lite 附加基线：它不能替代必做模板差分，也不代表 Part 3
+已经完成。正式配置为 448 输入、layer2、固定前 20 通道、相同参考清单，命令与限制见
+[Part 1b 设计](docs/part1b_design.md)。
 
 先完成上面的 VisA 数据准备。首次安装与固定版本说明见
 [复现环境配置](docs/reproduction_setup.md)；`general` 保留，DINO 环境及特征缓存在 D 盘。

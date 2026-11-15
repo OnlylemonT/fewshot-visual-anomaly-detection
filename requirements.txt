@@ -1,7 +1,11 @@
-# Part 1 baseline runs with just these two packages.
+# Minimal dependencies for the mandatory template baseline.
 numpy
 Pillow
 opencv-python-headless
+
+# Optional Part 1b reuses the pinned Python 3.11 AnomalyDINO environment.
+# See config/requirements-anomalydino.txt and docs/reproduction_setup.md.
+# Do not mix faiss-cpu 1.7.4 with an unconstrained NumPy 2 installation.
 
 # Needed from Part 2 onward (AnomalyDINO / DINOv2 reproduction).
 # torch

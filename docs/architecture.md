@@ -15,6 +15,10 @@
 3. **Part 3 改进**（待定题）：在 Part 2 基础上做一个可控改进（候选方向见
    [实施路线](roadmap.md)）。
 
+另有 **Part 1b PatchCore-lite 附加基线**：冻结 ImageNet ResNet18 layer2 → 固定前 20
+通道 → 余弦最近邻记忆库 → 平滑异常图最大值。它遵守相同 448 输入、参考和评价协议，
+不替换 Part 1/2，也不计作 Part 3；设计与审查见 [Part 1b 设计](part1b_design.md)。
+
 ## 2. 数据流
 
 ```text

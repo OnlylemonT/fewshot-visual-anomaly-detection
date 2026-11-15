@@ -35,7 +35,7 @@
   历史。提交前检查暂存差异。
 - 原始数据、权重与原始运行结果不进入 Git。用数据来源、格式与校验标识说明输入；
   排错优先使用合成小样本。
-- `data/`、`results_part1/`、`results_part2/`、`third_party/` 不提交；仅保留其中的 `README.md` 说明
+- `data/`、`results_part1/`、`results_part1b/`、`results_part2/`、`third_party/` 不提交；仅保留其中的 `README.md` 说明
   用途。发布前移除 Key、Authorization 标头等凭证。
 - 指定测试集只用于最终评价；不因 PR“性能更好”而放宽划分、预处理或阈值来源。
 
