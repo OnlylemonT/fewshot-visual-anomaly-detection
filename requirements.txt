@@ -6,6 +6,7 @@ opencv-python-headless
 # Part 1b (PatchCore-lite classical baseline) additionally needs:
 torch
 torchvision
+faiss-cpu==1.7.4
 
 # Needed from Part 2 onward (AnomalyDINO / DINOv2 reproduction).
 # torch
