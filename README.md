@@ -29,6 +29,7 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 | Part 2 正式对照表、效率与六张困难样例 | [Part 2 实验报告](docs/part2_report.md) |
 | 可并入 CVPR 的 Part 1/2 比较表 | [LaTeX 表](docs/part2_comparison_table.tex) |
 | Wild 自采集清单 | [采集清单](docs/wild_采集清单.md) |
+| 手机壳双人现场拍摄、命名与 mask 步骤 | [手机壳操作文档](docs/wild_手机壳_拍摄步骤.md) |
 
 GitHub 的 [Issues](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/issues)
 用于认领和同步任务，[Milestones](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/milestones)
