@@ -43,7 +43,10 @@
 
 ## 运行与验收
 
-复用 D 盘 `anomalydino` 环境和现有 ResNet18 权重，不改 `general`：
+复用 D 盘 `anomalydino` 环境和现有 ResNet18 权重，不改 `general`。依赖使用现有
+Python 3.11 固定环境及 `config/requirements-anomalydino.txt`（NumPy 1.26.0、FAISS 1.7.4，
+CUDA PyTorch 的安装见[环境说明](reproduction_setup.md)）；不把 torch/FAISS 强塞进必做模板
+基线的最小依赖，也不让 FAISS 1.7.4 与未约束的 NumPy 2 混装：
 
 ```powershell
 conda activate D:\SteamLibrary\fewshot-envs\anomalydino
@@ -59,12 +62,15 @@ CPU 可显式使用 `--device cpu` 并指定另一结果目录。默认特征缓
 全矩阵，审计未通过前不把子集当完整结果。
 
 完整验收核对 72 配置、全部测试图、参考与校准、原分数/阈值/决策回放、有限 patch 图，
-并可从保存的 patch 图重算像素 AUROC，与 sklearn 独立核对。实际结果见运行后生成的
+并可从保存的 patch 图重算像素 AUROC。图像指标直接与 sklearn 核对；像素使用低内存的
+精确正负样本成对计数（同分计半分），先用随机/同分/常数输入与 sklearn 对照测试，
+再验证所有像素，不做抽样。实际结果见运行后生成的
 [附加基线与三方法比较](part1b_report.md)。
 
 效率记录包含首次特征提取（解码、缩放、归一化、前向、传回 CPU）与当前 CPU 检索/平滑，
 排除写盘和指标计算；重复配置复用特征时，报告保存的首次特征时间而非假装重新测了前向。
-GPU 峰值是 PyTorch 已分配张量峰值，CPU 记忆库单列。与既有 DINO 的计时边界并不完全相同，
+GPU 峰值是 PyTorch 已分配张量峰值，CPU 记忆库单列特征载荷，不代表进程 RSS，索引副本和
+临时数组还占额外内存。与既有 DINO 的计时边界并不完全相同，
 只作有边界说明的测量，不能据此宣称严格加速比。
 
 原始数据、缓存、CSV、JSON 与全量 patch 图都只放本地；GitHub 仅提交代码、报告表和代表性图片。

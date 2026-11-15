@@ -23,6 +23,16 @@ class FakeExtractor:
 
 
 class PatchCoreTests(unittest.TestCase):
+    def test_low_memory_pixel_auc_matches_sklearn_with_ties(self):
+        from scripts.audit_part1b import exact_pixel_auc
+        from sklearn.metrics import roc_auc_score
+        rng = np.random.default_rng(21)
+        for _ in range(20):
+            labels = rng.integers(0, 2, 1500)
+            scores = rng.normal(size=1500).astype('float32')
+            for values in (scores, np.round(scores, 1), np.ones(1500)):
+                self.assertAlmostEqual(exact_pixel_auc(labels, values), roc_auc_score(labels, values), places=12)
+
     def test_exact_search_matches_cosine_with_channel_truncation(self):
         rng = np.random.default_rng(17)
         refs, query = rng.normal(size=(4, 5)).astype('float32'), rng.normal(size=(4, 5)).astype('float32')

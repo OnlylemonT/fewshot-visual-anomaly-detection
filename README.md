@@ -80,10 +80,10 @@ tar -xf data/VisA_20220922.tar -C data
 python scripts/prepare_data_6cls.py
 
 # 2) 跑全网格（CPU 即可，约 15 分钟；--examples 生成三连图）
-python -m part1_baseline.run --examples
+python -m part1_baseline.run --tag v1_corrected --aggregation max --examples
 
 # 3) 聚合均值±标准差
-python -m part1_baseline.summarize
+python -m part1_baseline.summarize --tag v1_corrected
 ```
 
 数据下载与准备的完整说明见 [data/README.md](data/README.md)，结果含义见
