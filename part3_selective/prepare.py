@@ -24,6 +24,18 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def verify_source_checksum(path, expected):
+    """Accept only byte-identical code modulo Windows/Git line-ending conversion."""
+    raw = Path(path).read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    candidates = {"raw": hashlib.sha256(raw).hexdigest(),
+                  "CRLF_to_LF": hashlib.sha256(lf).hexdigest(),
+                  "LF_to_CRLF": hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()}
+    if expected not in candidates.values():
+        raise ValueError(f"Original Part 2 source identity mismatch: {path}")
+    return next(name for name, digest in candidates.items() if digest == expected)
+
+
 def dump(path, obj):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -121,12 +133,7 @@ def prepare(data_root, part2, feature_cache, out, references):
     for key, path in (("backend_sha256", "part2_anomalydino/backend.py"),
                       ("runner_sha256", "part2_anomalydino/runner.py"),
                       ("metrics_sha256", "part1_baseline/metrics.py")):
-        raw = (ROOT / path).read_bytes()
-        candidates = {"raw": hashlib.sha256(raw).hexdigest(),
-                      "CRLF_to_LF": hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()}
-        if manifest[key] not in candidates.values():
-            raise ValueError(f"Original Part 2 source identity mismatch: {path}")
-        source_normalization[path] = next(name for name, digest in candidates.items() if digest == manifest[key])
+        source_normalization[path] = verify_source_checksum(ROOT / path, manifest[key])
     non_identity = {"run_id", "source_commit", "source_dirty", "python", "platform", "cpu", "command"}
     identity = {k: v for k, v in manifest.items() if k not in non_identity}
     if hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest() != manifest["run_id"]:

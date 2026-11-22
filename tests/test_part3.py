@@ -161,6 +161,18 @@ class SelectiveTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 CacheReader(folder, identity).get(image_path)
 
+    def test_source_checksum_accepts_only_line_ending_conversion(self):
+        from part3_selective.prepare import verify_source_checksum
+        lf, crlf = b"unchanged code\nsecond line\n", b"unchanged code\r\nsecond line\r\n"
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "source.py"
+            for content in (lf, crlf):
+                path.write_bytes(content)
+                for expected in (lf, crlf):
+                    verify_source_checksum(path, hashlib.sha256(expected).hexdigest())
+                with self.assertRaises(ValueError):
+                    verify_source_checksum(path, hashlib.sha256(b"altered code\n").hexdigest())
+
 
 if __name__ == "__main__":
     unittest.main()
