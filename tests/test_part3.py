@@ -92,6 +92,39 @@ class SelectiveTests(unittest.TestCase):
         self.assertAlmostEqual(result["area"], .03)
         self.assertAlmostEqual(result["normalized_area"], .2)
 
+    def test_local_peak_against_independent_loop(self):
+        rng = np.random.default_rng(17)
+        for _ in range(20):
+            values, mask = rng.normal(size=(5, 6)), rng.random((5, 6)) > .4
+            candidates = []
+            for y, x in zip(*np.where(mask)):
+                neighbors = [values[yy, xx] for yy in range(max(0, y-1), min(5, y+2))
+                             for xx in range(max(0, x-1), min(6, x+2))
+                             if mask[yy, xx] and (yy, xx) != (y, x)]
+                if len(neighbors) >= 3:
+                    candidates.append(values[y, x]-np.mean(neighbors))
+            self.assertAlmostEqual(local_peak(values, mask), max(candidates))
+
+    def test_empirical_roc_against_sklearn(self):
+        from sklearn.metrics import roc_curve
+        rng = np.random.default_rng(23)
+        for _ in range(30):
+            y = rng.integers(0, 2, 80)
+            scores = rng.integers(0, 6, 80)
+            fpr, tpr, _ = roc_curve(y, scores, drop_intermediate=False)
+            expected = 1 - max(tpr[fpr <= .05])
+            self.assertAlmostEqual(fnr_at_fpr(y, scores)["fnr"], expected)
+
+    def test_macro_standard_deviation_is_across_reference_seeds(self):
+        from part1_baseline.config import CATEGORIES, SEEDS
+        from part3_selective.run import aggregate
+        rows = [{"category": c, "seed": s, "shot": 4, "method": "x", "value": i/10}
+                for i, c in enumerate(CATEGORIES) for s in SEEDS]
+        result = aggregate(rows, ("shot", "method"))[0]
+        self.assertEqual(result["value_std"], 0)
+        with self.assertRaises(ValueError):
+            aggregate(rows[:-1], ("shot", "method"))
+
 
 if __name__ == "__main__":
     unittest.main()
