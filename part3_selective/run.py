@@ -14,7 +14,7 @@ from part1_baseline.config import CATEGORIES, SHOTS, SEEDS
 from part1_baseline.metrics import roc_auc_score
 from .core import common_count, online_review, rankings, select
 from .metrics import evaluate, fnr_at_fpr, partial_risk_area
-from .prepare import ROOT, dump, read_json, sha256, write_csv
+from .prepare import ROOT, dump, read_json, sha256, write_csv, verify_source_checksum
 
 METHODS = ("distance_9_1", "distance_10_0", "heat_9_1", "heat_10_0")
 
@@ -23,8 +23,7 @@ def freeze_lists(folder):
     folder = Path(folder)
     manifest = read_json(folder / "input_manifest.json")
     protocol = read_json(ROOT / "config/part3_protocol.json")
-    if sha256(ROOT / "config/part3_protocol.json") != manifest["protocol_sha256"]:
-        raise ValueError("Protocol changed after input preparation")
+    verify_source_checksum(ROOT / "config/part3_protocol.json", manifest["protocol_sha256"])
     if (folder / "selection_manifest.json").exists():
         raise FileExistsError("Review lists already frozen; use evaluation subcommand to replay")
     files, timing, minimum_coverages = {}, [], []
@@ -127,8 +126,7 @@ def evaluate_lists(folder):
     protocol = read_json(ROOT / "config/part3_protocol.json")
     if sha256(folder / "input_manifest.json") != frozen["input_manifest_sha256"]:
         raise ValueError("Input manifest changed after selection")
-    if sha256(ROOT / "config/part3_protocol.json") != frozen["protocol_sha256"]:
-        raise ValueError("Protocol changed after selection")
+    verify_source_checksum(ROOT / "config/part3_protocol.json", frozen["protocol_sha256"])
     inputs = read_json(folder / "input_manifest.json")
     if sha256(folder / "evaluation_truth.csv") != inputs["truth_sha256"]:
         raise ValueError("Truth changed after preparation")
