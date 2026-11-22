@@ -1,8 +1,8 @@
 # Repository working instructions
 
 This is a two-person AIAA 3201 Project 2 repository (few-shot industrial visual
-anomaly detection). Part 1 (template-difference baseline) is implemented and
-evaluated; Parts 2 and 3 are not yet done.
+anomaly detection). Parts 1 and 2 are evaluated; Part 3 selective prediction is
+implemented and evaluated under docs/part3_protocol.md. Final report/demo remain.
 
 - Read README.md, docs/charter.md, docs/contracts.md and the relevant design
   before changing a module. The assignment PDF and the two-person plan docx are

@@ -12,8 +12,9 @@
    已实现但默认关闭（消融显示对 VisA 位姿变化类有害）。
 2. **Part 2 AnomalyDINO**：DINOv2 冻结特征 → 参考 patch 记忆库 → 最近邻
    距离图 → 官方 patch 分数与统一评价；参考/校准/测试几何与 Part 1 共用。
-3. **Part 3 改进**（待定题）：在 Part 2 基础上做一个可控改进（候选方向见
-   [实施路线](roadmap.md)）。
+3. **Part 3 选择性复检**（已实现并完成一轮评价）：保留原分数、阈值和异常图，
+   用固定预算分配复检名额，比较距离、随机与热图消融；见
+   [冻结协议](part3_protocol.md)和[实验报告](part3_report.md)。
 
 另有 **Part 1b PatchCore-lite 附加基线**：冻结 ImageNet ResNet18 layer2 → 固定前 20
 通道 → 余弦最近邻记忆库 → 平滑异常图最大值。它遵守相同 448 输入、参考和评价协议，
@@ -35,12 +36,14 @@ results_part1/{summary, references, *_scores.csv, examples/}
 | --- | --- | --- |
 | `part1_baseline/` | 基线、评价与聚合（numpy+Pillow） | 是 |
 | `part2_anomalydino/` | AnomalyDINO 运行器、参考清单校验、统一 CSV 与指标 | 是 |
+| `part3_selective/` | 冻结缓存重放、无标签选择、名单锁定与评价 | 是 |
 | `scripts/` | 下载、准备、仓库检查 | 是 |
 | `docs/` | 章程、架构、契约、路线图、分工、交付 | 是 |
 | `config/` | 实验协议设计样例 | 是 |
 | `data/` | VisA 原始数据与 `1cls` 整理 | 否 |
 | `results_part1/` | 运行结果与可视化 | 否 |
 | `results_part2/` | DINO 逐图分数、patch 图、运行清单、审计 | 否 |
+| `results_part3/` | 输入、复检名单、逐配置/随机结果与审计 | 否 |
 | `third_party/` | AnomalyDINO / spot-diff 参考克隆 | 否 |
 
 Part 2/3 放入独立包，不修改 `part1_baseline/` 中已锁定的评价口径。Part 2 运行器
