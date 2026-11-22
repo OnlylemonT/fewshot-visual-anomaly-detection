@@ -3,6 +3,10 @@
 返回[项目说明](../README.md)。本文件是两人协作与跨方法比较的共同口径；改动前须在
 [首批任务](project-board.md) 的对应 Issue 中同步，并由另一位复核。
 
+Part 3 在保留本契约原始分数、阈值和 AUROC 的基础上增加独立复检输出，
+具体参数、真值隔离、预算和指标分母见[冻结复检协议](part3_protocol.md)。
+新代码不覆盖本文件第 4 节的六列 CSV。
+
 ## 1. 数据
 
 - 数据集：VisA，官方 `1cls` 划分，六类 `candle, capsules, cashew, chewinggum, fryum,
