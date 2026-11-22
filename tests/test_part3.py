@@ -1,5 +1,9 @@
 """Independent small examples for selective evaluation and label-free selection."""
 import unittest
+import hashlib
+import json
+from pathlib import Path
+import tempfile
 import numpy as np
 from part3_selective.core import (calibration, common_count, heat_calibration, heat_strength,
                                  local_peak, online_review, quotas, rankings, select)
@@ -124,6 +128,38 @@ class SelectiveTests(unittest.TestCase):
         self.assertEqual(result["value_std"], 0)
         with self.assertRaises(ValueError):
             aggregate(rows[:-1], ("shot", "method"))
+
+    def test_cache_identity_and_missing_cache_fail_closed(self):
+        from part3_selective.prepare import CacheReader
+        identity = {"device": "cuda:0", "model": "test_frozen_identity"}
+        fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary) / fingerprint
+            folder.mkdir()
+            (folder / "identity.json").write_text(json.dumps(identity), encoding="utf-8")
+            reader = CacheReader(folder, identity)
+            image_path = Path(temporary) / "sample.jpg"
+            image_path.write_bytes(b"synthetic cache identity test")
+            with self.assertRaises(FileNotFoundError):
+                reader.get(image_path)
+            with self.assertRaises(ValueError):
+                CacheReader(folder, {**identity, "device": "cpu"})
+
+    def test_invalid_foreground_cache_is_not_silently_replaced(self):
+        from part3_selective.prepare import CacheReader
+        identity = {"device": "cuda:0"}
+        fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary) / fingerprint
+            folder.mkdir()
+            (folder / "identity.json").write_text(json.dumps(identity), encoding="utf-8")
+            image_path = Path(temporary) / "sample.jpg"
+            image_path.write_bytes(b"synthetic foreground test")
+            image_hash = hashlib.sha256(image_path.read_bytes()).hexdigest()
+            key = hashlib.sha256(f"{image_hash}|None".encode()).hexdigest()
+            np.savez(folder / (key+".npz"), mask=np.ones(1024, dtype=int), grid=np.array([32, 32]))
+            with self.assertRaises(ValueError):
+                CacheReader(folder, identity).get(image_path)
 
 
 if __name__ == "__main__":
