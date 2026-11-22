@@ -27,6 +27,7 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 | 两个官方模型的本地环境、版本与检查 | [复现环境配置](docs/reproduction_setup.md) |
 | Part 2 协议驱动运行器与当前进度 | [Part 2 / 项目进度](docs/project_status_20261113.md) |
 | Part 2 正式对照表、效率与六张困难样例 | [Part 2 实验报告](docs/part2_report.md) |
+| Part 3 分数版团队评阅稿（待实验） | [中文 LaTeX：复检名额分配与热图优化交接](docs/part3-score-draft/main.tex)（XeLaTeX） |
 | 可并入 CVPR 的 Part 1/2 比较表 | [LaTeX 表](docs/part2_comparison_table.tex) |
 | 附加 PatchCore-lite 的范围、修正与运行 | [Part 1b 设计与审查](docs/part1b_design.md) |
 | 模板差分 / PatchCore-lite / DINO 的新表与图 | [三方法比较](docs/part1b_report.md) |
