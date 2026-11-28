@@ -25,6 +25,52 @@ def rows(path):
 def pm(mean,std):return rf'{100*mean:.2f}$\pm${100*std:.2f}'
 
 
+def write_review_table(path, select):
+    methods = [('baseline', 'No review'), ('random_9_1', 'Random 9:1'),
+               ('distance_9_1', 'Distance 9:1'), ('distance_10_0', 'Distance 10:0'),
+               ('heat_9_1', 'Heat 9:1'), ('heat_10_0', 'Heat 10:0')]
+    lines = [r'\begin{tabular}{lcccc}', r'\toprule',
+             r'Method & Coverage & Leak & Reject & Risk\\', r'\midrule']
+    for method, label in methods:
+        row = select[(4, method, 0 if method == 'baseline' else .15)]
+        cells = [pm(row[k+'_mean'], row[k+'_std']) for k in
+                 ('coverage', 'total_leak_rate', 'auto_false_reject_rate', 'selective_risk')]
+        if method in ('random_9_1', 'distance_9_1'):
+            label = r'\textbf{' + label + '}'
+            mean, rest = cells[1].split('$', 1)
+            cells[1] = r'\textbf{' + mean + '}$' + rest
+        lines.append(' & '.join([label, *cells]) + r'\\')
+    path.write_text('\n'.join([*lines, r'\bottomrule', r'\end{tabular}']), 'utf-8')
+
+
+def write_pipeline(path):
+    # Two separate output lanes: a review queue exists only on the DINO lane.
+    with plt.rc_context({'font.family': 'DejaVu Sans', 'pdf.fonttype': 42}):
+        fig, ax = plt.subplots(figsize=(10.8, 2.36))
+        fig.subplots_adjust(left=.006, right=.994, bottom=.01, top=.99)
+        ax.set(xlim=(0, 10.8), ylim=(0, 2.36)); ax.axis('off')
+        ink, line = '#183543', '#4d6571'
+        def box(x, y, w, title, subtitle, fill):
+            ax.add_patch(FancyBboxPatch((x, y-.34), w, .68, boxstyle='round,pad=.015,rounding_size=.06',
+                                        facecolor=fill, edgecolor=line, linewidth=.8))
+            ax.text(x+w/2, y+.11, title, ha='center', va='center', fontsize=10, weight='bold', color=ink)
+            ax.text(x+w/2, y-.13, subtitle, ha='center', va='center', fontsize=9.4, color=ink)
+        def arrow(a, b):
+            ax.add_patch(FancyArrowPatch(a, b, arrowstyle='-|>', mutation_scale=11, color=line, linewidth=1))
+        box(.07, 1.28, 1.83, 'Normal references', '1 / 2 / 4 / 8 images', '#edf1f4')
+        box(2.46, 1.81, 2.30, 'Template difference', 'RGB residual map + score', '#edf1f4')
+        box(2.46, .78, 2.30, 'AnomalyDINO', 'Patch distance map + score', '#deeeeb')
+        box(5.31, 1.81, 2.00, 'Template OK / NG', 'Normal-only threshold', '#edf1f4')
+        box(5.31, .78, 2.00, 'DINO OK / NG', 'Normal-only threshold', '#deeeeb')
+        box(7.88, .78, 2.81, 'Optional review (DINO only)', 'Keep decision or refer to a reviewer', '#fff0d9')
+        for y in (1.81, .78):
+            arrow((1.94, 1.28), (2.42, y)); arrow((4.79, y), (5.27, y))
+        arrow((7.35, .78), (7.84, .78))
+        ax.text(.07, .12, 'Thresholds: 95th percentile on 20 held-out normal images per category, separate from the reference bank.',
+                ha='left', va='center', fontsize=9.2, color=ink)
+        fig.savefig(path, metadata={'CreationDate': None, 'ModDate': None}); plt.close(fig)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--data-root',type=Path,required=True);p.add_argument('--references',type=Path,required=True)
@@ -48,11 +94,7 @@ def main():
         (out/'tables'/f'{name}.tex').write_text('\n'.join(text)+'\n','utf-8')
     sel={(r['shot'],r['method'],r['budget']):r for r in summary}
     methods=[('baseline','No review'),('random_9_1','Random 9:1'),('distance_9_1','Distance 9:1'),('distance_10_0','Distance 10:0'),('heat_9_1','Heat 9:1'),('heat_10_0','Heat 10:0')]
-    text=[r'\begin{tabular}{lcccc}',r'\toprule',r'Method & Coverage & Leak & Reject & Risk\\',r'\midrule']
-    for method,label in methods:
-        r=sel[(4,method,0 if method=='baseline' else .15)]
-        text.append(label+' & '+' & '.join(pm(r[k+'_mean'],r[k+'_std']) for k in ['coverage','total_leak_rate','auto_false_reject_rate','selective_risk'])+r'\\')
-    text += [r'\bottomrule',r'\end{tabular}'];(out/'tables/selective.tex').write_text('\n'.join(text),'utf-8')
+    write_review_table(out/'tables/selective.tex', sel)
     text=[r'\begin{tabular}{lcccc}',r'\toprule',r'Shot & Original & Distance & Random & Heat\\',r'\midrule']
     for k in SHOTS:
         text.append(str(k)+' & '+' & '.join(pm(sel[(k,m,0 if m=='baseline' else .15)]['total_leak_rate_mean'],sel[(k,m,0 if m=='baseline' else .15)]['total_leak_rate_std']) for m in ['baseline','distance_9_1','random_9_1','heat_9_1'])+r'\\')
@@ -80,14 +122,7 @@ def main():
     text += [r['category'].replace('_',r'\_')+f" & {r['train']} & {r['normal']} & {r['defect']}"+r'\\' for r in counts]
     text += [r'\bottomrule',r'\end{tabular}'];(out/'tables/data.tex').write_text('\n'.join(text),'utf-8')
     plt.rcParams.update({'font.family':'DejaVu Sans','font.size':9,'axes.spines.right':False,'axes.spines.top':False,'pdf.fonttype':42})
-    fig,ax=plt.subplots(figsize=(12,2.75));ax.set_xlim(0,12);ax.set_ylim(0,2.75);ax.axis('off')
-    boxes=[(.1,.8,2.0,1.25,'Normal references\n1 / 2 / 4 / 8 images','#e6edf4'),(2.5,1.6,2.3,.8,'RGB template\nabsolute differences','#e6edf4'),(2.5,.5,2.3,.8,'Frozen DINOv2\npatch nearest neighbors','#dcefea'),(5.2,.8,2.1,1.25,'Image score + map\nfixed normal-only Q95','#e6edf4'),(7.7,.8,1.9,1.25,'DINO: review ranking\nfixed batch budget','#fff0d7'),(10,.8,1.9,1.25,'Automatic OK / NG\nor deferred review','#dcefea')]
-    for x,y,w,h,label,color in boxes:
-        ax.add_patch(FancyBboxPatch((x,y),w,h,boxstyle='round,pad=.04',facecolor=color,edgecolor='#49616d',linewidth=.8));ax.text(x+w/2,y+h/2,label,ha='center',va='center',fontsize=10)
-    for a,b in [((2.15,1.7),(2.45,2)),((2.15,1.1),(2.45,.9)),((4.85,2),(5.15,1.7)),((4.85,.9),(5.15,1.1)),((7.35,1.4),(7.65,1.4)),((9.65,1.4),(9.95,1.4))]:
-        ax.add_patch(FancyArrowPatch(a,b,arrowstyle='-|>',mutation_scale=12,color='#49616d',linewidth=1))
-    ax.text(6,.14,'20 held-out normal training images calibrate the threshold; test labels enter evaluation only.',ha='center',fontsize=9)
-    fig.savefig(out/'figures/pipeline.pdf',bbox_inches='tight');plt.close(fig)
+    write_pipeline(out/'figures/pipeline.pdf')
     curves=rows(args.part3_results/'risk_coverage.csv');lower=read_json(args.part3_results/'selection_manifest.json')['common_coverage_lower'];grid=np.linspace(lower,1,100)
     fig,axes=plt.subplots(1,2,figsize=(10,3.1),layout='constrained')
     colors={'distance_9_1':'#1769aa','distance_10_0':'#278978','heat_9_1':'#c58120','random_9_1':'#777777'}

@@ -12,12 +12,12 @@
     "tables/efficiency.tex": "177537d227e0e4e1a297fad6b6933b3a6d3b20a07594642babd050fb9e4a1523",
     "tables/image_auc.tex": "3c72d76b1d0925042d02962614aae99de23386a576e5ea3f553bddbf8eaf1722",
     "tables/pixel_auc.tex": "6e059d72bc51a934dfd038c382ba0a87420025e194b894ca6d06692066dffbba",
-    "tables/selective.tex": "f03a93e7e49aa65edfd9c514f5a4055dc20fccffcfc0ea7d9cc987699d58de19",
+    "tables/selective.tex": "90dd33302e48b919dbd2fd85fc01a39d0f0ca76ee92c06e018d75bfed6a97542",
     "figures/demo_review.png": "f4c89dc88cd4e968efa8c9fafeef4daf9c62b354a67df91abb49d145dbdd09f5",
     "figures/difficult_1.jpg": "6f9718ef902b8fb91818fc40ee976a1f4fcbb515a94803e6343b2c346627daef",
     "figures/difficult_2.jpg": "ed4a7d7c9df86b89d53418532f249cc9b114d1ddb1c3136ac03df2bbce8ba185",
-    "figures/pipeline.pdf": "c4e95fd752f99a4406ee92453d42a1790c90632c916048515ede1974a6ddf027",
+    "figures/pipeline.pdf": "c23d0184fd92d3c3bf7f3f6b304fe4cf12b0627acf9b8c1b44a91a6c795c2ad1",
     "figures/selective_curves.pdf": "e547972efab4911783c9c65e7769fa63dc2e12440f03fbbb0a185eabbe46f427"
   },
-  "code_sha256": "38ed7667bb3e6c483315ced01ff21b37c6cc160aee9d50fdc9189f4d549af5f1"
+  "code_sha256": "e4b3429663f5ae923512802c926eb45e8e4254f0655e0a543454174ab817e60a"
 }

@@ -13,7 +13,7 @@
 \maketitle
 
 \begin{abstract}
-Industrial inspection must detect unfamiliar defects from very few normal examples while limiting unreliable automatic decisions. We study six VisA categories using shared normal-only references and calibration. A template-difference baseline is compared with a protocol adaptation of official AnomalyDINO using frozen DINOv2 ViT-S/14 features. Across three reference sets, four-shot image AUROC increases from $56.11\pm4.20$ to $96.02\pm0.22$, and pixel AUROC from $79.14\pm0.34$ to $98.56\pm0.05$. Nevertheless, calibration-only thresholding leaves a $17.89\%$ defect miss rate. We implement selective review without modifying scores, maps, or thresholds. At target $15\%$ batch review, distance-based 9:1 allocation reduces defects remaining in automatic OK to $7.94\%$, versus $13.32\%$ for matched-budget random review; coverage is $85.22\%$. A local-heatmap extension does not improve the primary setting. Deferred images are not assumed correct. We disclose protocol adaptations, historical test-informed choices, timing boundaries, and the difference between batch experiments and a single-image demo. Code: \url{https://github.com/OnlylemonT/fewshot-visual-anomaly-detection}.
+With only four defect-free references, how well can a detector recognize defects, and which decisions should an inspector review? On six VisA categories, we compare template differences with an adaptation of AnomalyDINO using frozen DINOv2 ViT-S/14 features and the same normal-only references and calibration split. Across three reference sets, four-shot image AUROC rises from $56.11\pm4.20$ to $96.02\pm0.22$ (percent), and pixel AUROC from $79.14\pm0.34$ to $98.56\pm0.05$. Despite this ranking performance, the calibrated DINO threshold passes $17.89\%$ of defects as OK. We defer selected decisions without changing scores, maps, or thresholds. At a target batch review budget of $15\%$, random review leaves $13.32\%$ of defects in automatic OK; reviewing images closest to the threshold leaves $7.94\%$ with identical quotas and $85.22\%$ automatic coverage. Adding local heatmap contrast raises the remaining leak to $8.50\%$. These figures describe automatic decisions only; they do not assume that a reviewer corrects every deferred case. Code: \url{https://github.com/OnlylemonT/fewshot-visual-anomaly-detection}.
 \end{abstract}
 
 \section{Introduction}
@@ -52,7 +52,7 @@ Inputs use PIL bicubic resize to $448\times448$; masks use nearest-neighbor inte
 
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{figures/pipeline.pdf}
-\caption{Shared normal-only pipeline. Parts 1/2 share references, calibration separation, geometry, and evaluation. Part 3 adds deferral to unchanged DINO outputs. Test annotations enter evaluation after selection and the identified qualitative analysis.}
+\caption{Both detectors use the same reference images and calibration split. The template baseline ends at OK/NG. Only DINO decisions can be deferred: the batch experiment ranks images within a review budget, whereas the demo applies a single-image rule. Neither changes the original score, threshold, or heatmap.}
 \label{fig:pipeline}
 \end{figure*}
 
@@ -127,12 +127,12 @@ Optional ResNet18 layer2, fixed-20-channel PatchCore-lite reached eight-shot ima
 
 \begin{table*}[t]
 \centering\small\input{tables/selective}
-\caption{Four-shot review at target $15\%$, except No review. All values are percentages. Actual review counts are matched; integer rounding yields coverage $85.22\%$. Leak/rejection use all defects/normals as denominators. Deferred images are not assumed human-corrected.}
+\caption{Four-shot batch review (target $15\%$; mean $\pm$ SD in percent). Bold marks the prespecified comparison, not the lowest value: random and distance ranking use identical OK/NG review quotas. Leak is the fraction of all defects left in automatic OK; rejection is the fraction of all normal images left in automatic NG. Deferred cases are not counted as corrected.}
 \label{tab:selective}
 \end{table*}
 
 \subsection{Ranking versus arbitrary deferral}
-Distance 9:1 reduces total leak from $17.89\%$ to $7.94\%$, versus random $13.32\%$ at equal workload (Table~\ref{tab:selective}). Rejection decreases from $10.59\%$ to $8.83\%$ and automatic risk from $15.23\%$ to $9.75\%$. Random review also reduces automatic errors; the matched comparison is essential to attributing value to informed ranking.
+Without review, $17.89\%$ of defects pass as OK (Table~\ref{tab:selective}). At the same $85.22\%$ automatic coverage and the same 9:1 allocation, random review leaves $13.32\%$ of defects in automatic OK; prioritizing images nearest the threshold leaves $7.94\%$. That difference of $5.38$ percentage points isolates the value of ranking at this workload. Relative to no review, distance ranking also lowers automatic rejection from $10.59\%$ to $8.83\%$ and automatic risk from $15.23\%$ to $9.75\%$.
 
 \input{tables/diagnostics}
 
@@ -192,18 +192,18 @@ Chewinggum \texttt{031.JPG} marks missing corner material; its overlay also high
 \subsection{Efficiency and deployment}
 \begin{table}[t]
 \centering\small\input{tables/efficiency}
-\caption{New serial timing on the same laptop. Four-shot/reference zero, 20 reserved normal images per class (120 per method), one warmup per class. CPU uses four threads; GPU rows retain CPU FAISS. GPU peak counts PyTorch tensors, excluding driver and CPU bank memory.}
+\caption{Serial timing on one laptop (Ryzen 9 8945HS, RTX 4060 Laptop GPU). Four-shot/reference zero, 20 reserved normal images per class, one warmup per class. CPU uses four threads; GPU rows retain CPU FAISS. Peak GPU memory counts PyTorch tensors, excluding the driver and CPU reference bank.}
 \label{tab:efficiency}
 \end{table}
 Table~\ref{tab:efficiency} measures decoding, preprocessing, backbone features when applicable, PCA, retrieval, and $448$-pixel map production. DINO also hashes images for deterministic PCA. Model loading, reference-bank construction, calibration, cache I/O/writes, rendering, HTTP, and evaluation are excluded. CPU template and CPU DINO provide a same-device comparison; GPU DINO measures a separate hardware setting. These timings describe the stated normal-only sample, not the whole test set. DINO + online is timed separately, so small mean differences are measurement variation rather than evidence that a rule accelerates inference.
 
 Historical GPU timings combined stored extraction with later retrieval, excluded decoding, and cannot be mixed with this boundary. The four-shot reference payload alone is 48 MiB in CPU float32 vectors (96 MiB at eight shots), excluding index copies and temporaries. Microsecond rule-only timings do not describe full inference.
 
-The Windows package runs CPU four-shot/reference zero offline, returning score, original OK/NG, heatmap, and single-image review advice. A separate ten-request check covered six classes with matching decisions and maximum score difference $4.33\times10^{-7}$ versus original CPU records. This is sample compatibility evidence, not complete reevaluation. Cold category preparation takes tens of seconds. The teammate's later delivery record reports 14 browser uploads plus six menu repeats on fresh extractions under Windows 11 and an independent hosted Windows Server x64 VM, with matching decisions and review flags. The VM is not another physical laptop. Release \texttt{demo-win-2026.11.28.2} provides a course archive containing a video and 14 actual screenshots, including Figure~\ref{fig:demo}; demo source PR~25 awaits review. These selected examples and delivery checks do not replace full evaluation.
+The offline Windows demo runs on CPU with four references (seed 0). It returns the image score, original OK/NG decision, heatmap, and a separate single-image review flag. In a ten-request compatibility check spanning all six classes, every decision matched the saved CPU result; the largest score difference was $4.33\times10^{-7}$. On fresh extractions under Windows 11 and an independent Windows Server x64 virtual machine, 14 browser uploads and six menu repeats per machine produced identical decisions and review flags across machines. First use of a category takes tens of seconds. The \href{https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/tag/demo-win-2026.11.28.2}{versioned demo release} includes a recording and 14 screenshots. These checks establish reproducibility on selected inputs, not a new accuracy estimate.
 
 \begin{figure*}[t]
 \centering\includegraphics[width=.88\textwidth]{figures/demo_review.png}
-\caption{Actual teammate-provided browser capture from the released course archive: uploaded normal candle \texttt{good/0674.JPG} is OK with Review advice. The status line and file picker identify the current input; the Examples menu is an unexecuted selection. Review is not a corrected label. Display colors are scaled within this image.}
+\caption{A normal candle (uploaded file \texttt{good/0674.JPG}) scores just below the threshold. The detector returns OK; the single-image rule recommends Review. The status line identifies the uploaded file, not the preset in the Examples menu. Review is a request for inspection, not a corrected label. Heatmap colors are scaled within this image.}
 \label{fig:demo}
 \end{figure*}
 
@@ -212,10 +212,10 @@ Frozen patch features yield strong ranking, yet material threshold errors remain
 
 This study has one dataset, six categories, three deterministic reference sets, and only 20 calibration images per configuration. Part 3 was designed after observing Part 2 failures, although its parameters/lists were frozen before its own evaluation. Earlier template and optional-model settings involved test feedback. Rerunning the same test data cannot create independent confirmation. We make descriptive exploratory claims, without significance, arbitrary-sampling, or new-domain guarantees.
 
-Reproducibility records include reference filenames, model/input/source hashes, calibration values, frozen review lists, derived tables, and commands. Official sources are pinned; external pretraining is not counted as VisA few-shot training. Raw data, weights, and caches stay outside Git. The repository is private at audit time; public release and final author information remain submission actions. Future work should validate the frozen policy on unseen conditions and real reviewers, then test finer features or foreground retention in a new controlled study. The negative heat result shows that adding a plausible visual signal need not improve budgeted reliability.
+The reference filenames, calibration values, frozen review lists, and source hashes identify the inputs to each comparison. The next test is to freeze the same policy on a new acquisition batch and measure both the errors reviewers catch and the time they spend. The heatmap ablation suggests a reason to do this before adding features: a stronger local response can displace a defect from a limited review queue.
 
 \paragraph{Contributions and AI assistance.}
-The Part 1 contributor prepared the template baseline, data protocol, failure analysis, initial review proposal, and Windows demo. The Part 2 contributor completed AnomalyDINO reproduction, selective experiments, and report integration. Names remain blank for the team to fill. Codex assisted implementation, audit scripts, checking, figures, and English writing. Numbers are tied to stored records; unperformed experiments or human decisions are not fabricated. Both authors must review the final submission.
+One contributor developed the template baseline, data protocol, failure analysis, initial review proposal, and Windows demo. The other reproduced AnomalyDINO, evaluated the selective review policies, and integrated the report. Codex assisted with implementation, audit scripts, figures, and English editing.
 
 \clearpage
 {\small\bibliographystyle{ieeenat_fullname}\bibliography{references}}
