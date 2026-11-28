@@ -5,7 +5,9 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 交互 demo。
 
 **当前阶段：Part 1 基线和 Part 2 AnomalyDINO 均已实现并跑完 72 个配置
-（6 类 × 4 shot × 3 seed）；Part 3 待实施。** 数据、权重与原始结果不提交到 Git，按下方说明本地生成。
+（6 类 × 4 shot × 3 seed）；Part 3 选择性复检已实现并完成同一矩阵的对照与热图消融。**
+4-shot/15% 复检下，主方案自动漏放率从 17.89% 降至 7.94%；完整图像/像素 AUROC 不变。
+送审未计为人工判对。数据、权重与原始结果不提交到 Git，按下方说明本地生成。
 
 ## 项目入口
 
@@ -27,7 +29,9 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 | 两个官方模型的本地环境、版本与检查 | [复现环境配置](docs/reproduction_setup.md) |
 | Part 2 协议驱动运行器与当前进度 | [Part 2 / 项目进度](docs/project_status_20261113.md) |
 | Part 2 正式对照表、效率与六张困难样例 | [Part 2 实验报告](docs/part2_report.md) |
-| Part 3 分数版团队评阅稿（待实验） | [中文 LaTeX：复检名额分配与热图优化交接](docs/part3-score-draft/main.tex)（XeLaTeX） |
+| Part 3 原始方案草稿（保留历史状态） | [中文 LaTeX：复检名额分配与热图优化交接](docs/part3-score-draft/main.tex)（XeLaTeX） |
+| Part 3 实现、对照、消融与复现命令 | [实验报告](docs/part3_report.md) / [冻结协议](docs/part3_protocol.md) |
+| 最新项目交接与剩余工作 | [2026-11-22 项目进度](docs/project_status_20261122.md) |
 | 可并入 CVPR 的 Part 1/2 比较表 | [LaTeX 表](docs/part2_comparison_table.tex) |
 | 附加 PatchCore-lite 的范围、修正与运行 | [Part 1b 设计与审查](docs/part1b_design.md) |
 | 模板差分 / PatchCore-lite / DINO 的新表与图 | [三方法比较](docs/part1b_report.md) |
@@ -144,6 +148,23 @@ python scripts/report_part2.py --results-dir results_part2/gpu
 设备比较要求 CPU 和 GPU 两套完整结果均已通过审计，不会混用配置。若普通终端无法
 访问 GPU，先在有权限的终端核查 `nvidia-smi` 与 PyTorch CUDA 实际运算。
 
+## 复现 Part 3（选择性复检）
+
+复用已完成的 GPU Part 2 输出、原 Part 1 参考文件和精确身份的特征缓存，在现有 DINO
+环境运行；无需重新提取骨干特征。先固定无标签复检名单，再连接真值评价：
+
+```powershell
+python -m part3_selective.prepare --data-root data/VisA_pytorch/1cls --part2-results results_part2/gpu --references results_part1/references.json --feature-cache D:/SteamLibrary/fewshot-envs/part2_feature_cache/c602455bcd35adeb33fb9356 --output results_part3
+python -m part3_selective.run all --results-dir results_part3
+python scripts/audit_part3.py
+python scripts/benchmark_part3.py
+python scripts/report_part3.py
+```
+
+完整实验、逐类表、风险—覆盖率、随机对照、热图负结果与开销边界见
+[Part 3 实验报告](docs/part3_report.md)。新队列保存在 `results_part3/`，不覆盖原分数；
+VisA 已有真值可做离线对照，当前没有人工复检实测。最终 CVPR 报告和 demo 集成仍待完成。
+
 ## 目录规划
 
 ```text
@@ -152,10 +173,12 @@ config/                实验协议设计样例
 docs/                  章程、架构、分工和交付文档
 part1_baseline/        Part 1 模板差分基线与评价实现
 part2_anomalydino/     Part 2 官方特征、协议适配、完整矩阵与聚合
+part3_selective/       Part 3 冻结分数复检、同预算对照与热图消融
 scripts/               数据下载、准备与仓库维护工具
 data/                  本地数据，不提交到 Git
 results_part1/         本地运行结果，不提交到 Git
 results_part2/         本地 DINO 分数、patch 图与审计，不提交到 Git
+results_part3/         本地复检名单、对照和审计，不提交到 Git
 third_party/           AnomalyDINO / spot-diff 参考克隆，不提交到 Git
 ```
 

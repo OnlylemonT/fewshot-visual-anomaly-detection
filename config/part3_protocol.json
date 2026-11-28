@@ -1,0 +1,22 @@
+{
+  "version": "selective-v1-20261122",
+  "source_plan": "docs/part3-score-draft/main.tex@3a0df7ce91ee80e4a25425c744993b403a925d85",
+  "budgets": [0.10, 0.15],
+  "random_seeds": 100,
+  "ng_fraction": 0.1,
+  "heat_window": 3,
+  "minimum_neighbors": 3,
+  "heat_iqr_multiplier": 2,
+  "online_ok_width": 0.25,
+  "online_ng_width": 0.05,
+  "maximum_fpr": 0.05,
+  "curve_minimum_coverage": 0.85,
+  "selection": "labels excluded; stable SHA256 IDs; strict score > Q95 is NG",
+  "budget_rule": "largest K <= floor(b*N) feasible for both rounded 9:1 quotas and 10:0; no refill",
+  "random_rule": "within-side uniform permutation of ID-sorted candidates, seed 0..99; same 9:1 quotas",
+  "heat_rule": "max(center minus mean of >=3 other foreground 3x3 neighbors); OK distance/(1+clip((c-median)/(2*IQR),0,1))",
+  "failure_policy": "cache/identity/score mismatch fails; empty heat neighborhood gives test g=0; invalid calibration or zero heat IQR disables heat",
+  "evaluation": "freeze review lists before truth join; defer is not a correct human prediction; unchanged AUROC and pixel AUROC retained",
+  "roc_note": "FNR@FPR<=5% is a tie-aware test ROC diagnostic, never a deployment threshold",
+  "target": "4-shot distance 9:1 at 15% budget: >=0.05 absolute total leak reduction; report failure honestly"
+}
