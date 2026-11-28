@@ -13,6 +13,8 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 
 | 内容 | 阅读入口 |
 | --- | --- |
+| 最终英文 CVPR 合稿、作者留空、编译与图表重建 | [报告工程](report/README.md) |
+| 2026-11-28 实验审计、修正、重跑与提交边界 | [最终审计与交接](docs/experiment_audit_20261128.md) |
 | 项目范围、评分要求与验收 | [项目章程](docs/charter.md) |
 | 方法路线、模块边界与数据流 | [系统架构](docs/architecture.md) |
 | 数据、评价协议与协作接口 | [接口契约](docs/contracts.md) |

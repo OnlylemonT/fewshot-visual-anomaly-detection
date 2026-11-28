@@ -7,9 +7,9 @@
 
 三个部分共用同一数据划分、参考选择与评价代码：
 
-1. **Part 1 模板差分**（已实现）：448px agnostic 缩放 → 选最近参考模板 → 逐像素
+1. **Part 1 模板差分**（已实现）：448×448 方形 BICUBIC 缩放 → 选最近参考模板 → 逐像素
    RGB 绝对差 → σ=4 高斯平滑 → 平滑图最大值作为图像分数。ECC 平移对齐与梯度线索
-   已实现但默认关闭（消融显示对 VisA 位姿变化类有害）。
+   已实现但默认关闭（历史探索性比较参考过测试结果，须披露选择偏差）。
 2. **Part 2 AnomalyDINO**：DINOv2 冻结特征 → 参考 patch 记忆库 → 最近邻
    距离图 → 官方 patch 分数与统一评价；参考/校准/测试几何与 Part 1 共用。
 3. **Part 3 选择性复检**（已实现并完成一轮评价）：保留原分数、阈值和异常图，
@@ -34,7 +34,7 @@ results_part1/{summary, references, *_scores.csv, examples/}
 
 | 目录 | 职责 | 是否提交 |
 | --- | --- | --- |
-| `part1_baseline/` | 基线、评价与聚合（numpy+Pillow） | 是 |
+| `part1_baseline/` | 基线、评价与聚合（NumPy、Pillow、OpenCV） | 是 |
 | `part2_anomalydino/` | AnomalyDINO 运行器、参考清单校验、统一 CSV 与指标 | 是 |
 | `part3_selective/` | 冻结缓存重放、无标签选择、名单锁定与评价 | 是 |
 | `scripts/` | 下载、准备、仓库检查 | 是 |

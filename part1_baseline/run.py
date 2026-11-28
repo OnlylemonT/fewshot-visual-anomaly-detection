@@ -37,6 +37,11 @@ def _evaluate_config(data_root, category, shot, seed, ref_files, calibration_fil
                      results_dir=None, tag="v1", align=False, cue="rgb",
                      aggregation="max"):
     """Score every test image and return image/pixel metrics for one config."""
+    csv_path = None
+    if results_dir is not None:
+        csv_path = os.path.join(results_dir, f"{category}_shot{shot}_seed{seed}_scores_{tag}.csv")
+        if os.path.exists(csv_path):
+            raise FileExistsError(f"Preserve existing score export: {csv_path}")
     paths = category_paths(data_root, category)
     baseline = TemplateDifferenceBaseline(
         [os.path.join(paths["train_good"], f) for f in ref_files],
@@ -46,7 +51,7 @@ def _evaluate_config(data_root, category, shot, seed, ref_files, calibration_fil
     # Calibration scores -> OK/NG threshold.
     cal_scores = []
     for f in calibration_files:
-        score, _, _ = baseline.score_image(os.path.join(paths["train_good"], f))
+        score, _, _ = baseline.score_image(os.path.join(paths["train_good"], f), full_resolution=False)
         cal_scores.append(score)
     threshold = float(np.percentile(cal_scores, THRESHOLD_PERCENTILE))
 
@@ -57,7 +62,7 @@ def _evaluate_config(data_root, category, shot, seed, ref_files, calibration_fil
     def _process(folder, label, mask_folder=None):
         for f in list_sorted_files(folder):
             img_path = os.path.join(folder, f)
-            score, smooth_map, _ = baseline.score_image(img_path)
+            score, smooth_map, _ = baseline.score_image(img_path, full_resolution=False)
             records.append({"file": f, "label": label, "score": score})
 
             # Pixel-level map at the evaluation resolution.
@@ -82,7 +87,6 @@ def _evaluate_config(data_root, category, shot, seed, ref_files, calibration_fil
     preds = (scores > threshold).astype(np.uint8)
     if results_dir is not None:
         os.makedirs(results_dir, exist_ok=True)
-        csv_path = os.path.join(results_dir, f"{category}_shot{shot}_seed{seed}_scores_{tag}.csv")
         with open(csv_path, "w", newline="", encoding="utf-8") as fh:
             writer = csv.writer(fh)
             writer.writerow(["file", "label", "score", "threshold", "pred", "error"])
@@ -93,7 +97,7 @@ def _evaluate_config(data_root, category, shot, seed, ref_files, calibration_fil
                     err = "FN"
                 else:
                     err = ""
-                writer.writerow([r["file"], r["label"], f"{s:.6f}", f"{threshold:.6f}", p, err])
+                writer.writerow([r["file"], r["label"], float(s), threshold, p, err])
 
     px_scores = np.concatenate([m.ravel() for m in pixel_scores]).astype(np.float32)
     px_labels = np.concatenate([m.ravel() for m in pixel_labels]).astype(np.uint8)
@@ -105,6 +109,8 @@ def _evaluate_config(data_root, category, shot, seed, ref_files, calibration_fil
 
     return {
         "threshold": threshold,
+        "calibration_files": list(calibration_files),
+        "calibration_scores": cal_scores,
         "image_auroc": image_auroc,
         "image_ap": image_ap,
         "pixel_auroc": pixel_auroc,
@@ -164,6 +170,20 @@ def main() -> None:
     references = {}
     summary = []
     os.makedirs(args.results_dir, exist_ok=True)
+    summary_path = os.path.join(args.results_dir, f"summary_{args.tag}.json")
+    if os.path.exists(summary_path):
+        raise FileExistsError(f"Preserve existing results: {summary_path}; select a new tag or results directory")
+    manifest_path = os.path.join(args.results_dir, "references.json")
+    if os.path.exists(manifest_path):
+        with open(manifest_path, encoding="utf-8") as stream:
+            references = json.load(stream)
+        for category in args.categories:
+            train = list_sorted_files(category_paths(args.data_root, category)["train_good"])
+            for shot in args.shots:
+                for seed in args.seeds:
+                    key = f"shot{shot}_seed{seed}"
+                    if references.get(category, {}).get(key) != select_reference_files(train, shot, seed):
+                        raise ValueError(f"Existing reference selection differs or is missing: {category}/{key}")
 
     for category in args.categories:
         paths = category_paths(args.data_root, category)
@@ -172,13 +192,21 @@ def main() -> None:
             continue
         train_files = list_sorted_files(paths["train_good"])
         calibration_files = train_files[:N_CALIBRATION]
-        references[category] = {}
+        references.setdefault(category, {})
 
         print(f"[run] {category}  train_good={len(train_files)}")
         for shot in args.shots:
             for seed in args.seeds:
                 ref_files = select_reference_files(train_files, shot, seed)
-                references[category][f"shot{shot}_seed{seed}"] = ref_files
+                if len(calibration_files) != N_CALIBRATION or len(ref_files) != shot:
+                    raise ValueError(f"Insufficient normal training images: {category}")
+                key = f"shot{shot}_seed{seed}"
+                if key in references[category] and references[category][key] != ref_files:
+                    raise ValueError(f"Existing reference selection differs: {category}/{key}")
+                config_path = os.path.join(args.results_dir, f"{category}_shot{shot}_seed{seed}_{args.tag}.json")
+                if os.path.exists(config_path):
+                    raise FileExistsError(f"Preserve existing configuration: {config_path}")
+                references[category][key] = ref_files
                 t0 = time.time()
                 metrics = _evaluate_config(
                     args.data_root, category, shot, seed, ref_files, calibration_files,
@@ -217,7 +245,8 @@ def main() -> None:
                     align=align, cue=args.cue, aggregation=args.aggregation,
                 )
 
-    save_references(references, os.path.join(args.results_dir, "references.json"))
+    if not os.path.exists(manifest_path):
+        save_references(references, manifest_path)
     with open(os.path.join(args.results_dir, f"summary_{args.tag}.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2, ensure_ascii=False)
     print(f"Done. Wrote {len(summary)} config results to {args.results_dir}")

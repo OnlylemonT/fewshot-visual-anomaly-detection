@@ -1,0 +1,15 @@
+{
+  "compiled_pdf_sha256": "1623802857c04810b9f09603ab05f6c1a5c59fcd35d1f6a4ca05d6eabc1d16a4",
+  "pages": 9,
+  "body_pages": 8,
+  "reference_pages": 1,
+  "required_bibliography_entries": 12,
+  "unresolved_references": false,
+  "overflow_or_missing_font_warnings": false,
+  "all_nine_pages_visually_reviewed": true,
+  "difficult_cases": 6,
+  "demo_screenshot": "actual teammate release screenshot",
+  "unit_tests_passed": 28,
+  "repository_hygiene": "PASS",
+  "authors": "intentionally blank at user request"
+}
