@@ -49,7 +49,7 @@ def live(project,out):
     from part2_anomalydino.backend import OFFICIAL_COMMIT, DINO_COMMIT
     from anomaly_demo.engine import REFERENCE_HASH,WEIGHTS_HASH
     rt=Path(sys.base_prefix); lib=rt/'Lib'; canon=lambda s:s.lower().replace('_','-')
-    if sys.version_info[:3]!=(3,12,1) or sys.platform!='win32' or sys.maxsize<2**32: raise ValueError('Build with CPython 3.12.1 Windows x64 from the runtime lock.')
+    if sys.version_info[:3]!=(3,12,14) or sys.platform!='win32' or sys.maxsize<2**32: raise ValueError('Build with CPython 3.12.14 Windows x64 from the runtime lock.')
     target=out/'VisA-Live-Windows-x64.zip'
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=1) as z:
         seen=set()
@@ -80,7 +80,7 @@ def live(project,out):
         lock=dict(line.strip().split('==') for line in (CODE/'anomaly_demo/windows.lock').read_text().splitlines() if line.strip())
         if done!=lock: raise ValueError(f'Runtime differs from lock: {done.items() ^ lock.items()}')
         z.writestr('runtime-packages.json',json.dumps(done,indent=2))
-        z.writestr('version.json',json.dumps(dict(version='2026.11.28.1',source=subprocess.check_output(['git','-C',str(CODE),'rev-parse','HEAD'],text=True).strip(),python=sys.version.split()[0],manifest=REFERENCE_HASH,weights=WEIGHTS_HASH),indent=2))
+        z.writestr('version.json',json.dumps(dict(version='2026.11.28.2',source=subprocess.check_output(['git','-C',str(CODE),'rev-parse','HEAD'],text=True).strip(),python=sys.version.split()[0],manifest=REFERENCE_HASH,weights=WEIGHTS_HASH),indent=2))
         refs=Path(os.environ.get('VISA_REFERENCES',project/'results_part1/references.json')); weights=Path(os.environ['VISA_WEIGHTS']); data=project/'data/VisA_pytorch/1cls'
         assert hashlib.sha256(refs.read_bytes()).hexdigest()==REFERENCE_HASH and hashlib.sha256(weights.read_bytes()).hexdigest()==WEIGHTS_HASH
         manifest=load_references(refs,data);add(refs,'results_part1/references.json');add(weights,'weights/dinov2_vits14_pretrain.pth')

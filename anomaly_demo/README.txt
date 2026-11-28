@@ -11,7 +11,7 @@ VisA 工业缺陷单图演示
 Review 不代表已纠错，Automatic 不保证正确。7.94% 不是 demo 的单图漏放率。正常蜡烛 good/0674.JPG 被送审不能算挽救漏检，bad/058.JPG 是实际未送审漏检。
 
 重新打包（维护者；使用者无需此步骤）
-Windows x64 标准 CPython 3.12.1 完整发行目录，安装 windows.lock 中固定的 CPU 依赖；使用 python -m pip install -r anomaly_demo/windows.lock（CPU 版 torch/torchvision，版本须与锁一致）。将官方 AnomalyDINO 和 dinov2 克隆放至 third_party 对应目录，使用 docs/reproduction_setup.md 与 scripts/prepare_part2_backbone.ps1 记录的固定提交和官方权重。工作树应在所发源码提交上。
+Windows x64 标准 CPython 3.12.14 完整发行目录，安装 windows.lock 中固定的 CPU 依赖；使用 python -m pip install -r anomaly_demo/windows.lock（CPU 版 torch/torchvision，版本须与锁一致）。将官方 AnomalyDINO 和 dinov2 克隆放至 third_party 对应目录，使用 docs/reproduction_setup.md 与 scripts/prepare_part2_backbone.ps1 记录的固定提交和官方权重。工作树应在所发源码提交上。
 设置 VISA_REFERENCES 为正式 references.json 路径，VISA_WEIGHTS 为官方 ViT-S/14 权重路径。PROJECT 为含 data/VisA_pytorch/1cls 和 data/LICENSE-DATASET 的数据根目录，OUT 为仓库外的新目录：
   python -m anomaly_demo.build_share PROJECT OUT live
   Get-FileHash OUT/VisA-Live-Windows-x64.zip -Algorithm SHA256
