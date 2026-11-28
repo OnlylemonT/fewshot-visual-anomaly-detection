@@ -1,0 +1,89 @@
+\section{Experiments}
+\subsection{Evaluation and audit}
+We compute image/pixel metrics within each category, average six categories equally for each reference index, and report the mean and sample standard deviation ($\mathrm{ddof}=1$) across the three macro values. Category tables use their three reference values. Pixel AUROC includes normal-image zero masks; evaluation scores are never independently normalized per image.
+
+Audits compare tied-score AUROC/AP with scikit-learn, check complete test lists, verify references/calibration exclusion, and independently replay review counts and ROC. The new audit also recomputes DINO pixel AUROC from saved maps by positive--negative pair counting with half credit for ties. Part 1 is rerun into a separate directory with full-precision CSVs and stored calibration scores. These are reproducibility corrections, not a newly fitted detector; original results/caches are preserved.
+
+\begin{table*}[t]
+\centering\small\input{tables/image_auc}
+\caption{Image AUROC (\%, mean $\pm$ sample standard deviation across three reference sets). MACRO averages six categories within each reference index before calculating variability. DINO + review has identical full-test AUROC because scores are unchanged. Historical test-informed template choices are disclosed in the text.}
+\label{tab:image}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small\input{tables/pixel_auc}
+\caption{Pixel AUROC (\%) with the same aggregation as Table~\ref{tab:image}. All normal and anomalous test images participate. Display normalization is excluded. Part 3 preserves these full-test values.}
+\label{tab:pixel}
+\end{table*}
+
+\subsection{Detection and localization}
+Tables~\ref{tab:image} and \ref{tab:pixel} include all required categories and shots. Four-shot DINO image AUROC is $96.02\pm0.22$ versus template $56.11\pm4.20$; pixel AUROC is $98.56\pm0.05$ versus $79.14\pm0.34$. From one to eight references, DINO macro image AUROC rises from $94.26$ to $96.41$, and pixel AUROC from $98.23$ to $98.67$. Categories need not improve monotonically: pipe\_fryum image AUROC decreases from four to eight references.
+
+Results are consistent with patch features tolerating variation that templates treat as anomalous. They do not isolate representation, rotation, PCA, or retrieval as the sole cause, since these were not separately ablated here. Strong localization also does not guarantee a correct binary decision. Q95 from 20 normal images yields four-shot test FPR $10.59\%$ and FNR $17.89\%$, not a $5\%$ false-alarm guarantee.
+
+Optional ResNet18 layer2, fixed-20-channel PatchCore-lite reached eight-shot image/pixel AUROC $66.46\pm1.01$/$87.39\pm0.08$. It omits multi-layer fusion, coreset selection, and original reweighting, and its development involved test feedback. It is exploratory context, not an independent full reproduction or the Part 3 improvement.
+
+\begin{table*}[t]
+\centering\small\input{tables/selective}
+\caption{Four-shot batch review (target $15\%$; mean $\pm$ SD in percent). Bold marks the prespecified comparison, not the lowest value: random and distance ranking use identical OK/NG review quotas. Leak is the fraction of all defects left in automatic OK; rejection is the fraction of all normal images left in automatic NG. Deferred cases are not counted as corrected.}
+\label{tab:selective}
+\end{table*}
+
+\subsection{Matched-budget review comparison}
+Without review, $17.89\%$ of defects pass as OK (Table~\ref{tab:selective}). At the same $85.22\%$ automatic coverage and the same 9:1 allocation, random review leaves $13.32\%$ of defects in automatic OK; prioritizing images nearest the threshold leaves $7.94\%$. That difference of $5.38$ percentage points isolates the value of ranking at this workload. Relative to no review, distance ranking also lowers automatic rejection from $10.59\%$ to $8.83\%$ and automatic risk from $15.23\%$ to $9.75\%$.
+
+\input{tables/diagnostics}
+
+Tables~\ref{tab:allshot} and \ref{tab:classleak} show all-shot and category behavior. Cashew and capsules still retain $23.33\%$ and $16.67\%$ leak under main four-shot review.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}\input{tables/allshot_leak}
+\caption{Total leak (\%) across shots; review uses target $15\%$ and 9:1 allocation. Actual budgets match within each configuration.}
+\label{tab:allshot}
+\end{table}
+
+\begin{table}[t]
+\centering\small\input{tables/class_leak}
+\caption{Four-shot category leak (\%), target $15\%$. Variability is across reference sets.}
+\label{tab:classleak}
+\end{table}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/selective_curves.pdf}
+\caption{Left: four-shot automatic risk--coverage; bands show reference-set standard deviations after class averaging. Random curves average 100 matched draws per configuration. Right: all-shot leak at target $15\%$ with reference-set error bars. Connecting lines guide the eye.}
+\label{fig:curves}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/difficult_1.jpg}
+\caption{Actual false negatives: candle, capsules, cashew. Rows show input, mask, template response, DINO overlay, and input/DINO zooms. Frozen scores and thresholds are printed. Each map's color range is independently scaled for display; colors are not absolute scores.}
+\label{fig:cases1}
+\end{figure*}
+
+\subsection{Allocation and heatmap ablations}
+Distance 10:0 reaches lower leak ($7.44\%$) but leaves rejection at $10.59\%$ because it never reviews original NG. The preselected 9:1 trades some leak reduction for reconsideration of rejected normal products; we do not replace it post hoc with the lowest-leak policy.
+
+Adding local heat increases main leak from $7.94\%$ to $8.50\%$. Across four-shot configurations, 11 defect evaluation instances enter 9:1 review sets but 21 leave: the net loss of ten explains the worse residual count, while NG lists and workloads are unchanged. Normal texture or boundaries can raise local contrast and displace genuinely uncertain defects. This is a plausible explanation, not causal isolation. We retain the negative result without retuning the window or scaling.
+
+\subsection{Risk--coverage diagnostics}
+Figure~\ref{fig:curves} compares risk--coverage behavior. Category sizes give discrete endpoints. We integrate per configuration on the common $[85.33\%,100\%]$ interval using linear trapezoids, then macro-average. Four-shot normalized local risk area is $12.30\pm1.61\%$ for Distance 9:1 versus random $14.83\pm1.72\%$; smaller is better. This is a bounded local area, not full-domain AURC.
+
+At empirical FPR $\leq5\%$, full-test FNR is $17.17\pm2.91\%$; the Distance 9:1 automatic subset gives $16.95\pm3.00\%$ at $15\%$ target review. This variable diagnostic difference must not be conflated with total automatic leak at Q95: populations and operating definitions differ.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/difficult_2.jpg}
+\caption{Actual false negatives: chewinggum, fryum, pipe\_fryum, under the same setting. Zooms expose limitations hidden in thumbnails. Highlighting part of a true mask is insufficient if the image score remains below its threshold.}
+\label{fig:cases2}
+\end{figure*}
+
+\subsection{Difficult examples}
+Figures~\ref{fig:cases1} and \ref{fig:cases2} show one actual four-shot/reference-zero DINO false negative per category, selected near its fixed threshold. This deliberate failure selection is for interpretation, not accuracy estimation. Cyan outlines show true defects in zooms and are unavailable during prediction.
+
+\paragraph{Template misregistration.}
+Changed layouts produce broad template responses at ordinary object boundaries. Its maximum difference may therefore reflect pose rather than defect evidence. Locally plausible heatmaps do not establish correct image ranking.
+
+\paragraph{Three different missed regions.}
+Candle \texttt{058.JPG} has a tiny marked spot (five pixels after evaluation resizing); the response spreads beyond its footprint and other surface responses compete with it. Capsules \texttt{071.JPG} marks an entire atypically shaped capsule: the visible response is insufficient to exceed the threshold by only $7.8\times10^{-6}$. Cashew \texttt{058.JPG} has a small marked edge region, while other parts of the curved boundary respond more strongly. These show different limitations of coarse patch evidence and a fixed image threshold.
+
+\paragraph{Local evidence versus image decisions.}
+Chewinggum \texttt{031.JPG} marks missing corner material; its overlay also highlights ordinary corners. Fryum \texttt{096.JPG} contains two tiny marked surface regions, whose response spreads into a larger band. Pipe\_fryum \texttt{064.JPG} has a conspicuous local response at the marked region, yet the aggregate score remains below Q95. All six masks are fully retained by the upsampled PCA foreground: foreground exclusion does not explain these particular misses. Patch spacing, aggregation, and smoothing are plausible mechanisms, not separately isolated causes. Review captures some threshold-adjacent cases but not all defects. In the separate demo check, candle \texttt{bad/058.JPG} remained automatic OK, while normal \texttt{good/0674.JPG} triggered review. Review flags uncertainty, not a known defect label.

@@ -14,6 +14,31 @@ CVPR 2027 author kit 的 camera-ready 双栏版式；课程是 Spring 2027，本
 在 `authors.tex` 填入确认后的署名并重新编译，再用未登录窗口检查摘要链接。PR 状态只在
 GitHub 跟踪；正文引用固定版本的演示记录，不把抽样兼容性检查写成完整评价。
 
+## 按内容修改
+
+`main.tex` 只保留格式设置、摘要与章节顺序，正文在 `sections/`。两人可以分别修改
+对应章节，避免在一份长文件中反复冲突。所有章节继续从 `report/` 编译。
+
+| 要修改的内容 | 源文件 |
+| --- | --- |
+| 标题、摘要、章节顺序 | [main.tex](main.tex) |
+| 作者与单位（暂留空） | [authors.tex](authors.tex) |
+| 问题与项目贡献 | [引言](sections/01_introduction.tex) |
+| 文献背景 | [相关工作](sections/02_related_work.tex) |
+| 数据协议、Part 1/2 方法 | [协议与检测器](sections/03_protocol_detectors.tex) |
+| Part 3 规则、名额、指标分母 | [选择性复检](sections/04_selective_review.tex) |
+| 主表、同预算对照、消融、风险曲线和困难案例 | [实验](sections/05_experiments.tex) |
+| 完整推理计时、单图规则与实际 demo | [效率与演示](sections/06_efficiency_demo.tex) |
+| 局限、结论、成员贡献及 AI 声明 | [结论](sections/07_limitations.tex) |
+| 参考文献 | [references.bib](references.bib) |
+
+阅读实验章节时，先看检测/定位主表，再看同预算随机对照，之后看名额与热图消融、
+风险诊断及困难案例。单图复检在独立的部署章节，避免把它与批量 15% 预算混报。
+
+`sections/` 和图注是人工维护的正文；`tables/`、`figures/` 是从冻结结果生成的资产。
+只修改正文无需重跑模型或重新生成图表。改图表生成逻辑时同步生成器，并在新目录
+核对数值和身份后再更新资产；不要手工改表内成绩。
+
 ## 从原始结果重建表格与图
 
 在仓库根目录使用已有 AnomalyDINO 环境。`$dataRoot`、`$part2Root`、`$cacheRoot` 指向同一
@@ -31,7 +56,8 @@ Windows 与 Git 对文本换行的转换会改变哈希）。图表的排版修�
 
 ## 文件组织
 
-- `main.tex`：英文正文；`authors.tex`：待填作者栏。
+- `main.tex`：主文件、摘要与章节顺序；`authors.tex`：待填作者栏。
+- `sections/`：按阅读顺序拆分的七个正文章节；`main.tex` 负责组装。
 - `references.bib`：可编辑文献；`cvpr.sty`、`ieeenat_fullname.bst`：官方格式。
 - `tables/`：结果表与六例说明数据；`figures/`：流程、曲线、输入/真值/热图/放大图。
 - `results_manifest.json`：已生成表图与输入的身份记录。

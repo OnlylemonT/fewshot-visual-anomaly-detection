@@ -1,0 +1,33 @@
+\section{Protocol and Detectors}
+\subsection{Data, references, and calibration}
+We use the official VisA \texttt{1cls} split for candle, capsules, cashew, chewinggum, fryum, and pipe\_fryum (Table~\ref{tab:data}). All test images enter evaluation; normal images have zero-valued pixel masks. There are 960 distinct test images. Repeating them across four shot counts and three reference sets gives 11,520 evaluation records per detector, not that many distinct images.
+
+\begin{table}[t]
+\centering\small\input{tables/data}
+\caption{Six-category split. Twenty normal training files per category are reserved for calibration; only the stated shot count enters the reference bank.}
+\label{tab:data}
+\end{table}
+
+For each category, the first 20 sorted normal training filenames are reserved for calibration. With remaining sorted pool $P$, reference selection uses $P[sk:(s+1)k]$ for shot $k\in\{1,2,4,8\}$ and index $s\in\{0,1,2\}$. This follows the released implementation's deterministic slicing after calibration exclusion. The indices identify fixed reference sets, not shuffled independent draws. Every method reuses the archived filename manifest. Variability describes these three sets, not a confidence interval over arbitrary sampling.
+
+Inputs use PIL bicubic resize to $448\times448$; masks use nearest-neighbor interpolation. The common square geometry differs from the upstream short-edge resize and is explicitly a project adaptation. For each configuration, threshold $t$ is the linear-interpolated 95th percentile of its 20 normal calibration scores. Strict $s(x)>t$ gives NG; otherwise the original decision is OK. No test-label threshold optimization is performed.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/pipeline.pdf}
+\caption{Both detectors use the same reference images and calibration split. The template baseline ends at OK/NG. Only DINO decisions can be deferred: the batch experiment ranks images within a review budget, whereas the demo applies a single-image rule. Neither changes the original score, threshold, or heatmap.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Part 1: template difference}
+The closest reference minimizes mean absolute RGB difference on $64\times64$ downsampled copies. This inexpensive selection approximation precedes the actual $448\times448$ map: mean absolute RGB difference, separable Gaussian smoothing with $\sigma=4$, then maximum-value image scoring. Existing edge padding is retained. Alignment and gradient fusion are disabled.
+
+Templates are position-sensitive: different object arrangements cause edge responses without defects, and ordinary appearance differences can overwhelm small anomalies. Earlier development examined alignment and aggregation variants, and their observed test performance influenced the retained configuration. We disclose this history rather than claiming the entire development was test-blind. Rerunning the same test set cannot remove this limitation.
+
+\subsection{Part 2: adapted AnomalyDINO}
+Official DINOv2 ViT-S/14 and agnostic preprocessing produce a $32\times32$ grid of 384-dimensional normalized features. Eight rotations per reference give $8192k$ memory patches. CPU FAISS performs exact nearest-neighbor search. For retained test patch $q$,
+\begin{equation}
+ a(q)=\tfrac12\min_{r\in\mathcal M}\|q-r\|_2^2.
+\end{equation}
+Reference patches are unmasked; test/calibration patches use the released PCA foreground rule. Background distances are zero. PCA randomness is seeded from image content and rotation, not labels. The image score averages the largest $\lfloor0.01\times1024\rfloor=10$ distances. Pixel scores use official bilinear upsampling and $\sigma=4$ smoothing. Display colors never change evaluation scores.
+
+No VisA backbone fine-tuning is performed. We pin and hash pretrained weights and official sources.\footnote{Official \href{https://github.com/dammsi/AnomalyDINO}{AnomalyDINO}, commit \texttt{b9d1c26}; \href{https://github.com/facebookresearch/dinov2}{DINOv2}, commit \texttt{7764ea0}. Full hashes and weight identity accompany the code.} Results cannot directly reproduce a paper's full-dataset number because category scope, calibration exclusion, and square geometry differ.

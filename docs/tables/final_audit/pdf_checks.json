@@ -1,6 +1,6 @@
 {
-  "compiled_pdf_sha256": "4ce3e9aea1d7e0fdba682086784526c6fa16735de0eaed9545cb9dcfc6e6f6fd",
-  "previous_pdf_sha256": "1623802857c04810b9f09603ab05f6c1a5c59fcd35d1f6a4ca05d6eabc1d16a4",
+  "compiled_pdf_sha256": "adc433db0dee30edcf3c616be2575b097ff68ab22cf71365754da159cb681927",
+  "previous_pdf_sha256": "4ce3e9aea1d7e0fdba682086784526c6fa16735de0eaed9545cb9dcfc6e6f6fd",
   "pages": 9,
   "body_pages": 8,
   "reference_pages": 1,
@@ -12,5 +12,6 @@
   "demo_screenshot": "actual teammate release screenshot",
   "unit_tests_passed": 28,
   "repository_hygiene": "PASS",
-  "authors": "intentionally blank at user request"
+  "authors": "intentionally blank at user request",
+  "structure_review": "report/structure_review.json"
 }
