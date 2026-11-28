@@ -33,8 +33,12 @@ class TemplateTests(unittest.TestCase):
                 model = TemplateDifferenceBaseline(paths[:2], cue=cue)
                 score, amap, full = model.score_image(paths[2])
                 other, other_map, skipped = model.score_image(paths[2], full_resolution=False)
-                self.assertEqual(score, other)
-                np.testing.assert_array_equal(amap, other_map)
+                # OpenCV float32 SIMD kernels may differ by a few ULPs between
+                # repeated calls on Linux. Keep a four-epsilon bound instead
+                # of requiring bitwise equality across allocations/platforms.
+                tolerance = 4 * np.finfo(np.float32).eps
+                np.testing.assert_allclose(score, other, rtol=tolerance, atol=tolerance)
+                np.testing.assert_allclose(amap, other_map, rtol=tolerance, atol=tolerance)
                 self.assertEqual(full.shape, (43, 57))
                 self.assertIsNone(skipped)
 

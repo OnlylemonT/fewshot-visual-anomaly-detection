@@ -69,6 +69,10 @@ Part 1 已完整重跑全部 72 配置；图像 AUROC/AP、像素 AUROC、阈值
 28 项合成/协议测试全部通过，覆盖 CSV 阈值边界精度、已有 CSV 保护、展示图可跳过、解析随机对照穷举及已有
 模型/复检边界。最终证据见 `docs/tables/final_audit/`；不将检查脚本通过当作新模型实验。
 
+GitHub 的 Linux 检查暴露展示图跳过测试的逐位相等断言过严：重复 OpenCV float32 运算的
+最大绝对差为 7.63e-6、相对差为 2.13e-7。该测试改为四倍 float32 epsilon 的相对/绝对容差，
+保留分数、评价图及跳过展示图的检查；没有改动模型或实验结果。
+
 ## 5. 复现入口
 
 先按 [环境文档](reproduction_setup.md)、[契约](contracts.md)、[Part 2 报告](part2_report.md)
