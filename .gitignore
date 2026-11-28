@@ -6,6 +6,10 @@ results_part1/*
 results_part1b/
 results_part2/
 results_part3/
+results_demo/
+output/
+VisA-Live-Windows-x64.zip
+anomaly_demo.zip
 
 # 第三方参考克隆，不提交
 third_party/
