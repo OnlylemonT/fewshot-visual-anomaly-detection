@@ -11,6 +11,8 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 
 ## 项目入口
 
+单图交互演示可上传六类 VisA 产品图，显示异常分数、OK/NG、热图及复检建议。运行方式见[演示说明](anomaly_demo/README.txt)。
+
 | 内容 | 阅读入口 |
 | --- | --- |
 | 项目范围、评分要求与验收 | [项目章程](docs/charter.md) |

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisA inspection desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#142c33;font:16px/1.45 Inter,'Segoe UI',sans-serif}main{max-width:1210px;margin:auto;padding:30px 36px}header{border-bottom:2px solid #143c42;display:flex;align-items:end;justify-content:space-between;padding-bottom:14px}h1{font-size:clamp(28px,3.4vw,45px);letter-spacing:-.045em;margin:0}header p,figure,p{margin:0}header p,small,.muted{color:#496167}fieldset{border:0;padding:0;margin:20px 0 10px;display:flex;flex-wrap:wrap;align-items:end;gap:12px}label{display:grid;gap:5px;font-weight:600;font-size:14px}select,input,button{font:inherit}select,input[type=file],button{border:1px solid #abc0bf;border-radius:5px;background:white;padding:9px 12px;min-height:42px}button{cursor:pointer;color:#154b4b;font-weight:600}button:disabled{opacity:.5;cursor:wait}button.primary{background:#09605c;color:white;border-color:#09605c}#examples{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}#examples button{min-height:30px;padding:4px 11px;font-size:14px}#status{font-size:14px;margin-bottom:10px;min-height:20px}.metrics,.panels{display:grid;gap:14px}.metrics{grid-template-columns:repeat(4,1fr);margin:10px 0 16px}.metrics div{background:white;border-top:3px solid #31746c;padding:9px 14px}.metrics span{display:block;font-size:13px;color:#446064}.metrics strong{font:600 24px/1.4 'IBM Plex Mono',Consolas,monospace}.panels{grid-template-columns:repeat(3,minmax(0,1fr))}figcaption{color:#183e40;font-size:15px;font-weight:600;padding:0 0 6px}.frame{aspect-ratio:1;background:#e3eae8;display:grid;place-items:center}.frame img{width:100%;display:block}.frame img:not([src]){visibility:hidden}.note{margin-top:10px;display:flex;gap:14px;align-items:center;font-size:13px}#ramp{display:inline-block;width:90px;height:8px;background:linear-gradient(90deg,#000004,#57106e,#bd3754,#f98e08,#fcffa4)}@media(max-width:700px){main{padding:18px}header{display:block}.metrics{grid-template-columns:1fr 1fr}.panels{grid-template-columns:1fr}.note{flex-wrap:wrap}input{max-width:90vw}}
+</style>
+<main><header><div><p>AIAA 3201 · Industrial anomaly detection</p><h1>VisA inspection desk</h1></div><p>AnomalyDINO · 4-shot · seed 0 · CPU</p></header>
+<fieldset><label>Product category<select id="category"><option>candle</option><option>capsules</option><option>cashew</option><option>chewinggum</option><option>fryum</option><option>pipe_fryum</option></select></label><label>Product image · JPEG or PNG<input type="file" id="file" accept="image/jpeg,image/png"></label><button class="primary" id="inspect">Inspect upload</button></fieldset>
+<div id="examples"><label>Examples · labelled ground truth<select id="sample"></select></label><button id="runExample" disabled>Inspect example</button></div>
+<p id="status" role="status">Choose an example or upload a product image.</p>
+<section class="metrics" aria-label="Inspection results"><div><span>Image anomaly score</span><strong id="score">—</strong></div><div><span>Calibration threshold</span><strong id="threshold">—</strong></div><div><span>Model decision</span><strong id="decision">—</strong></div><div><span>Single-image review</span><strong id="review">—</strong></div></section>
+<section class="panels"><figure><figcaption>Input · 448 × 448</figcaption><div class="frame"><img id="image" alt="Product image"></div></figure><figure><figcaption>Pixel anomaly heatmap</figcaption><div class="frame"><img id="heatmap" alt="Anomaly heatmap"></div></figure><figure><figcaption>Overlay</figcaption><div class="frame"><img id="overlay" alt="Heatmap on the product"></div></figure></section>
+<p class="note muted"><span>Map intensity <i id="ramp"></i> <span id="range"></span></span><span>Colors scale to this image only; do not compare intensities across images. Score &gt; threshold → NG.</span></p>
+<p class="note muted">Automatic = not sent for review, not guaranteed correct. Review = human inspection recommended, not a corrected decision.</p>
+<p class="note muted">Single-image distance rule · 4-shot / seed 0. The report's 7.94% leak rate applies to a separate 15% batch-review experiment, not this demo.</p></main>
+<script>
+const byId=id=>document.getElementById(id);
+const imageIds=['image','heatmap','overlay'];
+function clearResult(){for(const id of imageIds)byId(id).removeAttribute('src'); for(const id of ['score','threshold','decision','review'])byId(id).textContent='—';byId('range').textContent='';}
+for(const id of ['file','category'])byId(id).onchange=()=>{clearResult();byId('status').textContent='Ready to inspect the selected image.'};
+async function inspect(sample){
+  const file=byId('file').files[0];
+  if(!sample&&!file){byId('status').textContent='Choose a JPEG or PNG first.';return;}
+  if(sample){byId('file').value='';}
+  clearResult(); const controls=document.querySelectorAll('button,input,select');controls.forEach(el=>el.disabled=true);
+  byId('status').textContent='Inspecting… First use of a category also prepares its normal reference bank.';
+  try{
+    const params=new URLSearchParams({category:byId('category').value});if(sample)params.set('sample',sample);
+    const response=await fetch('/inspect?'+params,{method:'POST',body:sample?null:file});const result=await response.json();
+    if(!response.ok)throw Error(result.error||'Inspection failed.');
+    for(const id of imageIds)byId(id).src=result[id];
+    for(const id of ['score','threshold'])byId(id).textContent=result[id].toFixed(6);
+    byId('decision').textContent=result.decision;byId('decision').style.color=result.decision==='NG'?'#a43c27':'#09605c';
+    byId('review').textContent=!result.review_enabled?'Disabled':result.review?'Review':'Automatic';
+    byId('range').textContent=result.map_min.toFixed(3)+' – '+result.map_max.toFixed(3);
+    byId('status').textContent=(sample?byId('sample').selectedOptions[0].textContent:file.name)+'  |  '+result.category+' · Inspection complete';
+  }catch(error){byId('status').textContent=error.message;}finally{controls.forEach(el=>el.disabled=false);}
+}
+byId('inspect').onclick=()=>inspect();byId('runExample').onclick=()=>inspect(byId('sample').value);
+fetch('/examples.json').then(r=>r.json()).then(catalog=>{function populate(){byId('sample').replaceChildren(...catalog[byId('category').value].map(p=>new Option((p.startsWith('good/')?'Normal':'Defective')+' · '+p,p)));}populate();byId('runExample').disabled=false;byId('category').addEventListener('change',populate);byId('sample').onchange=()=>{clearResult();byId('status').textContent='Example selected. Click Inspect example.';};});
+</script></html>

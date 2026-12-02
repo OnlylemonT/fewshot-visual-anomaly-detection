@@ -1,0 +1,8 @@
+{
+  "candle": ["good/0011.JPG", "bad/001.JPG", "good/0674.JPG", "bad/058.JPG"],
+  "capsules": ["good/011.JPG", "bad/000.JPG"],
+  "cashew": ["good/006.JPG", "bad/000.JPG"],
+  "chewinggum": ["good/006.JPG", "bad/000.JPG"],
+  "fryum": ["good/006.JPG", "bad/000.JPG"],
+  "pipe_fryum": ["good/006.JPG", "bad/000.JPG"]
+}
