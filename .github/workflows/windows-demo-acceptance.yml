@@ -1,0 +1,38 @@
+name: Windows offline demo acceptance
+on:
+  push:
+    branches: ['codex/anomaly-demo-20261125']
+    paths: ['anomaly_demo/qa/receipt.json', 'anomaly_demo/qa/windows-acceptance.cjs', '.github/workflows/windows-demo-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  browser-acceptance:
+    runs-on: windows-2022
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download locked release asset and verify its SHA256
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $receipt = Get-Content anomaly_demo/qa/receipt.json -Raw | ConvertFrom-Json
+          gh release download $receipt.tag --pattern $receipt.asset --dir $env:RUNNER_TEMP --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { throw 'Release download failed' }
+          $zip = Join-Path $env:RUNNER_TEMP $receipt.asset
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $receipt.sha256) { throw 'Wrong release bytes' }
+          [IO.Compression.ZipFile]::ExtractToDirectory($zip, (Join-Path $env:RUNNER_TEMP 'VisA'))
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exercise shipped Windows launcher and browser uploads
+        shell: pwsh
+        run: node anomaly_demo/qa/windows-acceptance.cjs "$env:RUNNER_TEMP/VisA" "$env:RUNNER_TEMP/qa"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-acceptance
+          path: |
+            ${{ runner.temp }}/qa/acceptance.json
+            ${{ runner.temp }}/qa/screenshots/*.png
+          retention-days: 14
