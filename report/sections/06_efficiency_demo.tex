@@ -1,0 +1,21 @@
+\section{Efficiency and Offline Demo}
+\begin{figure*}[t]
+\centering\includegraphics[width=.88\textwidth]{figures/demo_review.png}
+\caption{A normal candle (uploaded file \texttt{good/0674.JPG}) scores just below the threshold. The detector returns OK; the single-image rule recommends Review. The status line identifies the uploaded file, not the preset in the Examples menu. Review is a request for inspection, not a corrected label. Heatmap colors are scaled within this image.}
+\label{fig:demo}
+\end{figure*}
+
+\subsection{Full inference timing}
+\begin{table}[t]
+\centering\small\input{tables/efficiency}
+\caption{Serial timing on one laptop (Ryzen 9 8945HS, RTX 4060 Laptop GPU). Four-shot/reference zero, 20 reserved normal images per class, one warmup per class. CPU uses four threads; GPU rows retain CPU FAISS. Peak GPU memory counts PyTorch tensors, excluding the driver and CPU reference bank.}
+\label{tab:efficiency}
+\end{table}
+Table~\ref{tab:efficiency} measures decoding, preprocessing, backbone features when applicable, PCA, retrieval, and $448$-pixel map production. DINO also hashes images for deterministic PCA. Model loading, reference-bank construction, calibration, cache I/O/writes, rendering, HTTP, and evaluation are excluded. CPU template and CPU DINO provide a same-device comparison; GPU DINO measures a separate hardware setting. These timings describe the stated normal-only sample, not the whole test set. DINO + online is timed separately, so small mean differences are measurement variation rather than evidence that a rule accelerates inference.
+
+Historical GPU timings combined stored extraction with later retrieval, excluded decoding, and cannot be mixed with this boundary. The four-shot reference payload alone is 48 MiB in CPU float32 vectors (96 MiB at eight shots), excluding index copies and temporaries. Microsecond rule-only timings do not describe full inference.
+
+\subsection{Single-image rule and offline demo}
+Across the four-shot evaluation and three reference sets, the single-image distance rule yields $3.36\%$ review, $15.44\pm1.64\%$ leak, and $9.67\pm2.35\%$ rejection. This differs from the $15\%$ batch workload and does not reproduce its $7.94\%$ leak. Actual reviewer accuracy and labor time remain unmeasured.
+
+The offline Windows demo runs on CPU with four references (seed 0). It returns the image score, original OK/NG decision, heatmap, and a separate single-image review flag. In a ten-request compatibility check spanning all six classes, every decision matched the saved CPU result; the largest score difference was $4.33\times10^{-7}$. On fresh extractions under Windows 11 and an independent Windows Server x64 virtual machine, 14 browser uploads and six menu repeats per machine produced identical decisions and review flags across machines. First use of a category takes tens of seconds. The \href{https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/tag/demo-win-2026.11.28.2}{versioned demo release} includes a recording and 14 screenshots. These checks establish reproducibility on selected inputs, not a new accuracy estimate.

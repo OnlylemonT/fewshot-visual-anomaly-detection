@@ -1,0 +1,12 @@
+\section{Related Work}
+\paragraph{Normality and local representations.}
+MVTec AD~\cite{mvtec} provides a real-world normal-training benchmark with image and pixel annotations. PaDiM~\cite{padim} models distributions of pretrained patch embeddings, while PatchCore~\cite{patchcore} uses representative nominal patch memories and nearest-neighbor comparisons. These motivate comparing local representations with a position-sensitive RGB template. Our optional PatchCore-lite is not a full PatchCore reproduction or the Part 3 contribution.
+
+\paragraph{Reconstruction and synthesis.}
+DRAEM~\cite{draem} combines reconstruction with discriminative localization using simulated anomalies. CutPaste~\cite{cutpaste} learns through synthetic cut-and-paste perturbations. We instead freeze the backbone and do not train on real or synthetic VisA defects.
+
+\paragraph{Foundation features and transfer.}
+DINOv2~\cite{dinov2} supplies self-supervised visual features. AnomalyDINO~\cite{anomalydino} applies them to training-free few-shot patch detection. AnomalyCLIP~\cite{anomalyclip} learns object-agnostic normality/abnormality prompts, offering a complementary vision-language route. We evaluate the visual method only; an installed CLIP environment is not an evaluated comparison.
+
+\paragraph{Efficiency and robustness.}
+EfficientAD~\cite{efficientad} studies low latency through a lightweight student--teacher approach. MVTec AD 2~\cite{mvtec2} adds challenging acquisition conditions, emphasizing the limits of one benchmark distribution. Segment Anything~\cite{sam} could support foreground estimation, but our pipeline uses official PCA masking. We use VisA~\cite{visa} alone and leave new-domain testing to future work.

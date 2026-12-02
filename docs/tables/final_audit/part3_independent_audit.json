@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "independent_count_and_roc_rows": 792,
+  "random_trial_rows": 14400,
+  "macro_groups": 52,
+  "source_files_unchanged": true,
+  "checks": [
+    "frozen hashes",
+    "source checksums",
+    "equal actual K",
+    "side quotas",
+    "NG invariance",
+    "sklearn AUROC/ROC",
+    "integer counts",
+    "seed macro ddof=1"
+  ]
+}

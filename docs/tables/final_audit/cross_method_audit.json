@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "methods_checked": [
+    "template",
+    "dino"
+  ],
+  "configs_per_method": 72,
+  "image_records_checked": 23040,
+  "dino_pixel_configs_recomputed": 0,
+  "maximum_baseline_metric_or_threshold_delta": 0.0,
+  "analytic_random_evaluation_rows": 144,
+  "references_sha256": "5918de6acb0f0d4849512ce2ce4e0ab46abf72e89804cdbf75321ab377563d53",
+  "input_hashes": {
+    "legacy_summary": "3a269e0b75772d1c24722fa9e51e4bd9baad13b91fc064fb09fbbb8a6f793c59",
+    "new_baseline_summary": "8ed0e6e811ecf7c52a4c44525d3496420a8bd7c32c7086704ca399affe397dbd",
+    "part2_manifest": "e3e449f5e704181c41871abc83cbc23f05faf7ec00e11c4791af8d90e03e45bc",
+    "part3_selection": "1a68eb983c3b28812c44c00aca518aea15198ba217abfa590b4b50a561b99f90"
+  },
+  "code_hashes": {
+    "part1_baseline/__init__.py": "0ce9885a745a42160ce855ceeee8cd361a69eb7617c7a0de4e221984b0fb68d4",
+    "part1_baseline/config.py": "8f2cd8e4b11436912a785bcfdc2e964b7d24971959177be41d13383f6cc20a1e",
+    "part1_baseline/dataset.py": "d236091b95fcc83ff0c66f4745664001705502631b6436f32ce93bd2ba4c32bf",
+    "part1_baseline/metrics.py": "72825c666d60d98c0f8582759879727d022a8ebbd67098d0168f8228ed7c2079",
+    "part1_baseline/preprocess.py": "e1ca067b948d0b43f9b25f0440cc6fd185bc5f6769d37f817b67b9e5117728cd",
+    "part1_baseline/run.py": "fa12cbe6b4111dfeba2048f71b713ca2d3616112b54d92d0bbf84e1863c0f7d0",
+    "part1_baseline/summarize.py": "d934d2a6067c2d0c301f6df47dfe547584195332fd1b17704412b10e1f29c690",
+    "part1_baseline/template_diff.py": "8a845891b5b21dc5df57aea4bc2f0f408848afeee5cc069e53a3ae45e9171b34"
+  },
+  "python": "3.11.18 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 18:13:29) [MSC v.1942 64 bit (AMD64)]",
+  "numpy": "1.26.0",
+  "note": "Analytic random and conditional rates are post-freeze evaluation diagnostics, not new selection rules."
+}

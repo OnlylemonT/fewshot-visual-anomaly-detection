@@ -20,20 +20,10 @@ def main() -> None:
         rows = json.load(f)
 
     by_key = {(r["category"], r["shot"], r["seed"]): r for r in rows}
-    categories = sorted({r["category"] for r in rows})
-
-    def agg(metric):
-        table = {}
-        for shot in SHOTS:
-            per_cat = []
-            for cat in categories:
-                vals = [by_key[(cat, shot, s)][metric] for s in SEEDS if (cat, shot, s) in by_key]
-                per_cat.append((sum(vals) / len(vals)) if vals else float("nan"))
-            table[shot] = {
-                "mean": sum(per_cat) / len(per_cat),
-                "std": 0.0,
-            }
-        return table
+    expected = {(c, k, s) for c in CATEGORIES for k in SHOTS for s in SEEDS}
+    if set(by_key) != expected or len(rows) != len(expected):
+        raise ValueError("Require exactly the complete 72-configuration matrix")
+    categories = list(CATEGORIES)
 
     lines = []
     lines.append("Image AUROC (mean +- std over seeds), per category and per shot:")

@@ -1,0 +1,6 @@
+\section{Introduction}
+New products may have only a handful of accepted images, while scratches, missing material, and abnormal local structure vary in appearance. A useful inspection system must rank unfamiliar defects, identify suspicious regions, and explain errors at its operating threshold. Our project addresses these requirements in three parts: a transparent template baseline, a common-protocol AnomalyDINO reproduction, and selective review of uncertain decisions.
+
+Figure~\ref{fig:pipeline} separates the two detectors and the DINO-only review path. The improvement concerns reliability and workload, rather than a new feature extractor or higher full-test AUROC. Four-shot DINO gives strong ranking, yet a normal-only threshold misses approximately one in six anomalous images. A high AUROC does not guarantee low error at a particular threshold. Deferral shrinks the automatic population, so we report coverage and a matched-budget random control.
+
+We contribute an auditable six-category comparison across 1/2/4/8 references and three reference sets; a label-free review policy with side-matched random and heatmap controls; and an integrated analysis of quantitative results, difficult cases, measurement boundaries, and deployment limitations. This is an exploratory study on one benchmark, not evidence of production safety or unseen-domain generalization.

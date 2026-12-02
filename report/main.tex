@@ -1,0 +1,30 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[pagenumbers]{cvpr}
+\usepackage{microtype}
+\usepackage{url}
+\definecolor{cvprblue}{rgb}{0.14,0.35,0.55}
+\usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\def\confName{CVPR}
+\def\confYear{2027}
+\input{authors}
+\title{Few-Shot Industrial Anomaly Detection:\\From Template Differences to Selective Review}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+With only four defect-free references, how well can a detector recognize defects, and which decisions should an inspector review? On six VisA categories, we compare template differences with an adaptation of AnomalyDINO using frozen DINOv2 ViT-S/14 features and the same normal-only references and calibration split. Across three reference sets, four-shot image AUROC rises from $56.11\pm4.20$ to $96.02\pm0.22$ (percent), and pixel AUROC from $79.14\pm0.34$ to $98.56\pm0.05$. Despite this ranking performance, the calibrated DINO threshold passes $17.89\%$ of defects as OK. We defer selected decisions without changing scores, maps, or thresholds. At a target batch review budget of $15\%$, random review leaves $13.32\%$ of defects in automatic OK; reviewing images closest to the threshold leaves $7.94\%$ with identical quotas and $85.22\%$ automatic coverage. Adding local heatmap contrast raises the remaining leak to $8.50\%$. These figures describe automatic decisions only; they do not assume that a reviewer corrects every deferred case. Code: \url{https://github.com/OnlylemonT/fewshot-visual-anomaly-detection}.
+\end{abstract}
+
+% Narrative order; edit each section independently. Generated assets stay in tables/ and figures/.
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_protocol_detectors}
+\input{sections/04_selective_review}
+\input{sections/05_experiments}
+\input{sections/06_efficiency_demo}
+\input{sections/07_limitations}
+
+\clearpage
+{\small\bibliographystyle{ieeenat_fullname}\bibliography{references}}
+\end{document}

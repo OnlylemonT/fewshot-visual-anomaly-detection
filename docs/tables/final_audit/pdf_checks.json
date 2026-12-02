@@ -1,0 +1,17 @@
+{
+  "compiled_pdf_sha256": "adc433db0dee30edcf3c616be2575b097ff68ab22cf71365754da159cb681927",
+  "previous_pdf_sha256": "4ce3e9aea1d7e0fdba682086784526c6fa16735de0eaed9545cb9dcfc6e6f6fd",
+  "pages": 9,
+  "body_pages": 8,
+  "reference_pages": 1,
+  "required_bibliography_entries": 12,
+  "unresolved_references": false,
+  "overflow_or_missing_font_warnings": false,
+  "all_nine_pages_visually_reviewed": true,
+  "difficult_cases": 6,
+  "demo_screenshot": "actual teammate release screenshot",
+  "unit_tests_passed": 28,
+  "repository_hygiene": "PASS",
+  "authors": "intentionally blank at user request",
+  "structure_review": "report/structure_review.json"
+}

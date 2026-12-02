@@ -1,0 +1,29 @@
+\section{Part 3: Selective Review}
+\subsection{Distance ranking and review budget}
+The targeted failure is a defect scoring below the normal-only threshold. Scores, maps, and thresholds remain unchanged. Let $u$ be normal calibration IQR; define
+\begin{equation}
+ d(x)=|s(x)-t|/u.
+\end{equation}
+Zero IQR falls back to population standard deviation. If both vanish, batch ranking uses absolute distance and single-image review is disabled. Each original decision side is ordered by distance, with stable hashed-ID ties. Ranking receives anonymous IDs, scores, calibration statistics, and optional heat strength. Lists are written and hashed before labels are joined for evaluation. Good/bad directories are used only to locate images, not to choose review cases.
+
+Each category/shot/reference configuration is a separate batch of $N$ test images; categories do not share review places. For target $b\in\{0.10,0.15\}$, start at $K=\lfloor bN\rfloor$. Main 9:1 allocation reserves $K_{\rm NG}=\lfloor0.1K+0.5\rfloor$ places for original NG and $K_{\rm OK}=K-K_{\rm NG}$ for OK. A 10:0 control assigns all places to OK. Decrease $K$ until every comparison can meet its quotas, without cross-side replacement. All methods use identical actual $K$ within a configuration and budget.
+
+Random 9:1 samples uniformly within these same sides and quotas, using 100 fixed permutations per configuration. These are review draws, not 100 reference sets. Nested prefixes define random coverage curves. The audit also evaluates the exact expectation
+\begin{equation}
+ \mathbb E[\mathrm{FN}_{A}]
+ =\mathrm{FN}_{0}\left(1-\frac{K_{\rm OK}}{N_{\rm OK}}\right),
+\label{eq:random}
+\end{equation}
+with the analogous NG-side expression for false positives. Labels appear here only in evaluation of the fixed random policy.
+
+\subsection{Paired heatmap extension}
+For each foreground patch having at least three valid neighbors in a $3\times3$ window, subtract the mean of its other foreground neighbors; $c(x)$ is the largest contrast. Normal calibration contrasts give median $m$ and IQR $r$. Strength is $g(x)=\operatorname{clip}((c(x)-m)/(2r),0,1)$, and only OK-side distance changes to $d(x)/(1+g(x))$. Invalid or zero-IQR calibration disables the extension; invalid test neighborhoods receive zero strength.
+
+Window, scaling, and quotas were frozen before this Part 3 evaluation, following prior inspection of Part 2 failures. We retain them after observing the negative result. Paired heat/no-heat runs have equal counts and identical NG lists. Counting defects entering and leaving the review sets independently explains changes in residual misses.
+
+\subsection{Review metrics and online mode}
+With deferred set $R$ and automatic complement $A$, coverage is $|A|/N$, total leak is $\mathrm{FN}_{A}/N_{+}$, rejection is $\mathrm{FP}_{A}/N_{-}$, and selective risk is $(\mathrm{FN}_{A}+\mathrm{FP}_{A})/|A|$. Leak/rejection denominators contain all original defects/normals. Conditional automatic-subset FNR/FPR are separately named in the audit. Deferral is neither an automatic success nor a measured human correction.
+
+Full image/pixel AUROC are unchanged. We additionally report empirical FNR at FPR $\leq5\%$ with complete tied-score groups, without interpolation. Its test-set diagnostic threshold is never installed as a deployment threshold. Automatic-subset ROC describes a changed population, not improved full-test performance.
+
+Batch ranking needs other batch scores. The demo instead defers a single image when distance is at most $0.25$ on OK or $0.05$ on NG. It guarantees neither batch budget nor 9:1 allocation and is evaluated separately.

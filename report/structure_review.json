@@ -1,0 +1,54 @@
+{
+  "review_date": "2026-11-29",
+  "reviewed_base": "46284c40240daa5c8fd899bb27dfc610be80637d",
+  "pdf_sha256": "adc433db0dee30edcf3c616be2575b097ff68ab22cf71365754da159cb681927",
+  "body_pages": 8,
+  "reference_pages": 1,
+  "bibliography_entries": 12,
+  "source_sections": [
+    "sections/01_introduction",
+    "sections/02_related_work",
+    "sections/03_protocol_detectors",
+    "sections/04_selective_review",
+    "sections/05_experiments",
+    "sections/06_efficiency_demo",
+    "sections/07_limitations"
+  ],
+  "all_tex_and_image_dependencies_present": true,
+  "labels_preserved": true,
+  "authors_unchanged_and_blank": true,
+  "numeric_token_delta": {
+    "15": 1
+  },
+  "numeric_delta_explanation": "One extra mention of the existing 15% batch budget to distinguish the single-image results; all previous numeric tokens retained.",
+  "all_14_frozen_figures_and_tables_byte_identical": true,
+  "frozen_asset_sha256": {
+    "report/tables/allshot_leak.tex": "e5b69176b0e28fba0e1f8bc8c98927eecae6afa82b4dcbee816ead032fd3d763",
+    "report/tables/class_leak.tex": "aeca94c0156bebdffddd53760a140252f37133b5e67f32bad3249b4810963660",
+    "report/tables/data.tex": "363e8ae23fac519a1fb57ba69f144c759bef3834ec41fc120bc6595e6e733e8d",
+    "report/tables/diagnostics.tex": "22e05bba7f1bad01609137ab49cabdef2f948ad701679af4b4a475c33c1fbb0e",
+    "report/tables/difficult_cases.csv": "571c3cdedcb0d742500939b181da2cb6807bcf81aecdd27e5a35b3c889c60abd",
+    "report/tables/efficiency.tex": "177537d227e0e4e1a297fad6b6933b3a6d3b20a07594642babd050fb9e4a1523",
+    "report/tables/image_auc.tex": "3c72d76b1d0925042d02962614aae99de23386a576e5ea3f553bddbf8eaf1722",
+    "report/tables/pixel_auc.tex": "6e059d72bc51a934dfd038c382ba0a87420025e194b894ca6d06692066dffbba",
+    "report/tables/selective.tex": "90dd33302e48b919dbd2fd85fc01a39d0f0ca76ee92c06e018d75bfed6a97542",
+    "report/figures/demo_review.png": "f4c89dc88cd4e968efa8c9fafeef4daf9c62b354a67df91abb49d145dbdd09f5",
+    "report/figures/difficult_1.jpg": "6f9718ef902b8fb91818fc40ee976a1f4fcbb515a94803e6343b2c346627daef",
+    "report/figures/difficult_2.jpg": "ed4a7d7c9df86b89d53418532f249cc9b114d1ddb1c3136ac03df2bbce8ba185",
+    "report/figures/pipeline.pdf": "c23d0184fd92d3c3bf7f3f6b304fe4cf12b0627acf9b8c1b44a91a6c795c2ad1",
+    "report/figures/selective_curves.pdf": "e547972efab4911783c9c65e7769fa63dc2e12440f03fbbb0a185eabbe46f427"
+  },
+  "generator_replay": {
+    "review_table_matches_frozen_summary": true,
+    "pipeline_pdf_byte_identical": false,
+    "pipeline_matplotlib_version": "3.8.4",
+    "full_model_rerun": false,
+    "pipeline_text_and_page_geometry_match": true,
+    "frozen_pipeline_creator": "Matplotlib v3.11.2, https://matplotlib.org",
+    "pdf_byte_difference_explanation": "Matplotlib 3.8.4 replay versus original 3.11.2 PDF backend. The frozen asset is unchanged; the figure text and page geometry agree."
+  },
+  "overflow_underflow_undefined_or_missing_font_warnings": false,
+  "all_nine_pages_visually_reviewed": true,
+  "no_model_policy_or_demo_changes": true,
+  "new_model_experiments": false
+}

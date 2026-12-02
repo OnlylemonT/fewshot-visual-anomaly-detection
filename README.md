@@ -9,35 +9,54 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 4-shot/15% 复检下，主方案自动漏放率从 17.89% 降至 7.94%；完整图像/像素 AUROC 不变。
 送审未计为人工判对。数据、权重与原始结果不提交到 Git，按下方说明本地生成。
 
-## 项目入口
+## 先看最终交付
 
 单图交互演示可上传六类 VisA 产品图，显示异常分数、OK/NG、热图及复检建议。运行方式见[演示说明](anomaly_demo/README.txt)。
 
 | 内容 | 阅读入口 |
 | --- | --- |
+| 当前共同交付候选、版本身份与双人确认 | [2026-12-02 交付版本清单](docs/delivery_version_20261202.md) |
+| 最终英文 CVPR 合稿、作者留空、编译与图表重建 | [报告工程](report/README.md) |
+| 当前 PR 的结构审阅、验证与剩余事项 | [2026-11-29 审阅记录](docs/report_review_20261129.md) |
+| 2026-11-28 实验审计、修正、重跑与提交边界 | [最终审计与交接](docs/experiment_audit_20261128.md) |
+| 最终交付与复现清单 | [交付清单](docs/delivery.md) |
+| AI 辅助开发披露 | [AI 使用记录](docs/ai-usage.md) |
+
+## 复现与共同协议
+
+| 内容 | 阅读入口 |
+| --- | --- |
+| 数据、评价协议与协作接口 | [接口契约](docs/contracts.md) |
+| 两个官方模型的本地环境、版本与检查 | [复现环境配置](docs/reproduction_setup.md) |
+| Part 1 方法与原始报告草稿 | [Part 1 报告草稿](docs/part1_report_draft.md) |
+| Part 2 正式对照表、效率与困难样例 | [Part 2 实验报告](docs/part2_report.md) |
+| Part 3 实现、对照、消融与复现命令 | [实验报告](docs/part3_report.md) / [冻结协议](docs/part3_protocol.md) |
 | 项目范围、评分要求与验收 | [项目章程](docs/charter.md) |
 | 方法路线、模块边界与数据流 | [系统架构](docs/architecture.md) |
-| 数据、评价协议与协作接口 | [接口契约](docs/contracts.md) |
+| 尚待人工确认的课程事项 | [待确认事项](docs/open-questions.md) |
+
+<details>
+<summary>协作计划、历史报告与可选扩展</summary>
+
+以下是原始过程记录；当前提交范围和最新结论以上面的报告与审计为准。
+
+| 内容 | 阅读入口 |
+| --- | --- |
 | 三周路线、里程碑与验收标准 | [实施路线](docs/roadmap.md) |
 | 可直接认领的 GitHub 工作项 | [首批任务](docs/project-board.md) |
 | 两人分工与同步节奏 | [团队分工](docs/team.md) |
 | 周级详细分工与时间安排 | [详细分工计划](docs/分工计划.md) |
 | 分支、PR 与审查流程 | [协作指南](CONTRIBUTING.md) |
-| 最终交付与复现清单 | [交付清单](docs/delivery.md) |
-| AI 辅助开发披露 | [AI 使用记录](docs/ai-usage.md) |
-| 尚待确认的课程口径 | [待确认事项](docs/open-questions.md) |
 | Part 1 逐图失败分析 | [失败分析](docs/part1_failure_analysis.md) |
-| Part 1 报告草稿（可贴 CVPR 模板） | [报告草稿](docs/part1_report_draft.md) |
-| 两个官方模型的本地环境、版本与检查 | [复现环境配置](docs/reproduction_setup.md) |
-| Part 2 协议驱动运行器与当前进度 | [Part 2 / 项目进度](docs/project_status_20261113.md) |
-| Part 2 正式对照表、效率与六张困难样例 | [Part 2 实验报告](docs/part2_report.md) |
+| Part 2 初次运行与交接记录 | [2026-11-13 项目进度](docs/project_status_20261113.md) |
 | Part 3 原始方案草稿（保留历史状态） | [中文 LaTeX：复检名额分配与热图优化交接](docs/part3-score-draft/main.tex)（XeLaTeX） |
-| Part 3 实现、对照、消融与复现命令 | [实验报告](docs/part3_report.md) / [冻结协议](docs/part3_protocol.md) |
-| 最新项目交接与剩余工作 | [2026-11-22 项目进度](docs/project_status_20261122.md) |
+| Part 3 完成时的历史交接 | [2026-11-22 项目进度](docs/project_status_20261122.md) |
 | 可并入 CVPR 的 Part 1/2 比较表 | [LaTeX 表](docs/part2_comparison_table.tex) |
 | 附加 PatchCore-lite 的范围、修正与运行 | [Part 1b 设计与审查](docs/part1b_design.md) |
 | 模板差分 / PatchCore-lite / DINO 的新表与图 | [三方法比较](docs/part1b_report.md) |
-| Wild 自采集清单 | [采集清单](docs/wild_采集清单.md) |
+| Wild 可选扩展（非必做） | [采集清单](docs/wild_采集清单.md) |
+
+</details>
 
 GitHub 的 [Issues](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/issues)
 用于认领和同步任务，[Milestones](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/milestones)
@@ -46,19 +65,21 @@ GitHub 的 [Issues](https://github.com/OnlylemonT/fewshot-visual-anomaly-detecti
 
 ## 核心设计
 
-Part 1 到 Part 3 共用同一份数据划分、参考图选择与评价代码，保证传统基线、
-官方 AnomalyDINO 与改进方法可以直接比较。
+Part 1/2 共用数据、参考清单、预处理几何和评价代码。Part 3 只在 DINO 原输出上增加
+复检建议，完整图像/像素 AUROC 保持不变；改进通过剩余自动错误、覆盖率及同预算对照评价。
 
 ```mermaid
 flowchart LR
     A[VisA 六类 1cls 数据] --> B[参考图选择与校准]
     B --> C[Part 1 模板差分基线]
     B --> D[Part 2 AnomalyDINO 复现]
-    D --> E[Part 3 一个可控改进]
+    D --> E[Part 3 批量选择性复检]
     C --> F[统一评价: 图像/像素 AUROC]
     D --> F
-    E --> F
-    F --> G[失败分析与 CVPR 报告]
+    E --> H[覆盖率与剩余自动错误]
+    F --> G[实验分析与 CVPR 报告]
+    H --> G
+    D --> I[单图复检规则与离线 demo]
 ```
 
 ## 组员开始协作

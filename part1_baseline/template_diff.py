@@ -30,8 +30,8 @@ class TemplateDifferenceBaseline:
         self.aggregation = aggregation
         self.reference_paths = list(reference_paths)
         self.reference_imgs = [prepare_image(load_rgb(p)) for p in self.reference_paths]
-        self.reference_grays = [to_gray(img) for img in self.reference_imgs]
-        self.reference_grads = [gradient_magnitude(g) for g in self.reference_grays]
+        self.reference_grays = [to_gray(img) for img in self.reference_imgs] if align or cue != "rgb" else None
+        self.reference_grads = [gradient_magnitude(g) for g in self.reference_grays] if cue in ("gradient", "multi") else None
         # Small downsampled copies are enough to pick the closest template.
         self.reference_small = [self._downsample(img) for img in self.reference_imgs]
         if not self.reference_imgs:
@@ -43,15 +43,15 @@ class TemplateDifferenceBaseline:
         diffs = [np.abs(test_small - ref).mean() for ref in self.reference_small]
         return int(np.argmin(diffs))
 
-    def score_image(self, image_path: str) -> tuple[float, np.ndarray, np.ndarray]:
-        """Return (image_score, smooth_map_448, full_res_map)."""
+    def score_image(self, image_path: str, *, full_resolution: bool = True) -> tuple[float, np.ndarray, np.ndarray | None]:
+        """Return score/map; optionally skip the display-only original-size map."""
         original = load_rgb(image_path)
         test = prepare_image(original)
 
         idx = self._closest_index(test)
         ref_rgb = self.reference_imgs[idx]
-        ref_gray = self.reference_grays[idx]
-        ref_grad = self.reference_grads[idx]
+        ref_gray = self.reference_grays[idx] if self.reference_grays is not None else None
+        ref_grad = self.reference_grads[idx] if self.reference_grads is not None else None
 
         warp = np.eye(2, 3, dtype=np.float32)
         if self.align:
@@ -65,7 +65,7 @@ class TemplateDifferenceBaseline:
             )
             test_gray = aligned_gray
         else:
-            test_gray = to_gray(test)
+            test_gray = to_gray(test) if self.cue != "rgb" else None
 
         # Per-pixel mean absolute difference over the three color channels.
         intensity = np.abs(test - ref_rgb).mean(axis=2).astype(np.float32)
@@ -96,7 +96,7 @@ class TemplateDifferenceBaseline:
         smooth = gaussian_smooth(diff)
 
         score = aggregate_score(smooth, self.aggregation)
-        full_res = self._resize_to(smooth, original.shape[1], original.shape[0])
+        full_res = self._resize_to(smooth, original.shape[1], original.shape[0]) if full_resolution else None
         return score, smooth, full_res
 
     @staticmethod
