@@ -21,7 +21,7 @@ Inputs use PIL bicubic resize to $448\times448$; masks use nearest-neighbor inte
 \subsection{Part 1: template difference}
 The closest reference minimizes mean absolute RGB difference on $64\times64$ downsampled copies. This inexpensive selection approximation precedes the actual $448\times448$ map: mean absolute RGB difference, separable Gaussian smoothing with $\sigma=4$, then maximum-value image scoring. Existing edge padding is retained. Alignment and gradient fusion are disabled.
 
-Templates are position-sensitive: different object arrangements cause edge responses without defects, and ordinary appearance differences can overwhelm small anomalies. Earlier development examined alignment and aggregation variants, and their observed test performance influenced the retained configuration. We disclose this history rather than claiming the entire development was test-blind. Rerunning the same test set cannot remove this limitation.
+Templates are position-sensitive. Changes in object arrangement can produce strong edge responses, and ordinary appearance differences can overwhelm small anomalies. The earliest archived baseline used top-1\% aggregation and already included test results. Subsequent tests influenced the choice of maximum aggregation and the decision to leave alignment disabled. The template rows therefore describe an exploratory comparison. The reference selection and Q95 thresholds use only normal training images.
 
 \subsection{Part 2: adapted AnomalyDINO}
 Official DINOv2 ViT-S/14 and agnostic preprocessing produce a $32\times32$ grid of 384-dimensional normalized features. Eight rotations per reference give $8192k$ memory patches. CPU FAISS performs exact nearest-neighbor search. For retained test patch $q$,

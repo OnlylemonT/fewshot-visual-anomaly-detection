@@ -1,6 +1,6 @@
 # CVPR 英文最终报告工程
 
-主文件为 `main.tex`，作者信息独立保留在 `authors.tex`，按用户要求暂时留空。正文使用官方
+主文件为 `main.tex`，作者为 Yin Ming 和 Liu Jingyao。正文使用官方
 CVPR 2027 author kit 的 camera-ready 双栏版式；课程是 Spring 2027，本文不是会议投稿。
 官方样式与参考文献样式的来源、固定提交见 `template_source.json`，未修改官方样式。
 
@@ -10,9 +10,7 @@ CVPR 2027 author kit 的 camera-ready 双栏版式；课程是 Spring 2027，本
 也可将本目录完整上传 Overleaf，选择 `main.tex` 为主文件，用 pdfLaTeX + BibTeX 编译。
 图表与参考文献已经包含，编译不需要数据集、模型权重或特征缓存。不要只复制一个 TeX 文件。
 
-`references.bib` 收录课程全部 12 项文献。提交前由两名成员确认署名、贡献和是否公开仓库，
-在 `authors.tex` 填入确认后的署名并重新编译，再用未登录窗口检查摘要链接。PR 状态只在
-GitHub 跟踪；正文引用固定版本的演示记录，不把抽样兼容性检查写成完整评价。
+`references.bib` 收录课程全部 12 项文献。提交前核对 [交付清单](../docs/delivery.md)，并用未登录窗口从 PDF 摘要打开 GitHub 链接。正文引用固定版本的演示记录。
 
 ## 按内容修改
 
@@ -22,7 +20,7 @@ GitHub 跟踪；正文引用固定版本的演示记录，不把抽样兼容性�
 | 要修改的内容 | 源文件 |
 | --- | --- |
 | 标题、摘要、章节顺序 | [main.tex](main.tex) |
-| 作者与单位（暂留空） | [authors.tex](authors.tex) |
+| 两名作者署名 | [authors.tex](authors.tex) |
 | 问题与项目贡献 | [引言](sections/01_introduction.tex) |
 | 文献背景 | [相关工作](sections/02_related_work.tex) |
 | 数据协议、Part 1/2 方法 | [协议与检测器](sections/03_protocol_detectors.tex) |
@@ -56,7 +54,7 @@ Windows 与 Git 对文本换行的转换会改变哈希）。图表的排版修�
 
 ## 文件组织
 
-- `main.tex`：主文件、摘要与章节顺序；`authors.tex`：待填作者栏。
+- `main.tex` 保存摘要与章节顺序，`authors.tex` 保存作者署名。
 - `sections/`：按阅读顺序拆分的七个正文章节；`main.tex` 负责组装。
 - `references.bib`：可编辑文献；`cvpr.sty`、`ieeenat_fullname.bst`：官方格式。
 - `tables/`：结果表与六例说明数据；`figures/`：流程、曲线、输入/真值/热图/放大图。

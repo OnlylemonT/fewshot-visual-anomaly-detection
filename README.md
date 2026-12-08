@@ -1,13 +1,14 @@
 # 少样本工业视觉异常检测（AIAA 3201 Project 2）
 
-两人小组的课程项目协作仓库。目标：完成 Part 1 模板差分基线、Part 2 复现
-AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复现的公开代码与
-交互 demo。
+**Yin Ming · Liu Jingyao**　[课程报告 PDF](report/main.pdf) · [课程演示包（视频、截图）](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/demo-win-2026.11.28.2/anomaly_demo.zip) · [Windows x64 离线运行包](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/demo-win-2026.11.28.2/VisA-Live-Windows-x64.zip)
 
-**当前阶段：Part 1 基线和 Part 2 AnomalyDINO 均已实现并跑完 72 个配置
-（6 类 × 4 shot × 3 seed）；Part 3 选择性复检已实现并完成同一矩阵的对照与热图消融。**
-4-shot/15% 复检下，主方案自动漏放率从 17.89% 降至 7.94%；完整图像/像素 AUROC 不变。
-送审未计为人工判对。数据、权重与原始结果不提交到 Git，按下方说明本地生成。
+用少量正常参考图检测 VisA 工业缺陷，并将不确定的判决送审。模板差分与 AnomalyDINO 共享六类、四档 shot、三组参考。4-shot 下，DINO 的图像和像素 AUROC 分别为 **96.02%** 和 **98.56%**。模板基线的对齐与聚合设置参考过历史测试表现，[报告第 3 节](report/sections/03_protocol_detectors.tex) 说明了这项限制。
+
+批量复检时，两种策略都自动处理 **85.22%** 的图像。随机分配复检名额后，仍被自动放行的缺陷占全部缺陷的 **13.32%**；按阈值距离分配，降至 **7.94%**。单图 demo 使用独立规则，其 4-shot 离线评估送审率为 **3.36%**，缺陷自动漏放率为 **15.44%**。人工复检准确率尚未测量。
+
+![三个困难样例的原图、真值掩码、模板响应、DINO 热图与缺陷局部放大](report/figures/difficult_1.jpg)
+
+上图每行是一个 4-shot 真实漏检。第一行蜡烛缺陷在评价分辨率下仅占五个像素；局部虽有响应，整图分数仍低于阈值。各图颜色分别缩放用于显示。[六个样例与分数](report/tables/difficult_cases.csv)
 
 ## 先看最终交付
 
@@ -15,11 +16,10 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 
 | 内容 | 阅读入口 |
 | --- | --- |
-| 当前共同交付候选、版本身份与双人确认 | [2026-12-02 交付版本清单](docs/delivery_version_20261202.md) |
-| 最终英文 CVPR 合稿、作者留空、编译与图表重建 | [报告工程](report/README.md) |
-| 当前 PR 的结构审阅、验证与剩余事项 | [2026-11-29 审阅记录](docs/report_review_20261129.md) |
+| 当前交付物、校验值与提交前人工事项 | [交付清单](docs/delivery.md) |
+| 英文 CVPR 报告、编译与图表重建 | [报告工程](report/README.md) |
+| 历史版本与运行包来源 | [2026-12-02 版本清单](docs/delivery_version_20261202.md) |
 | 2026-11-28 实验审计、修正、重跑与提交边界 | [最终审计与交接](docs/experiment_audit_20261128.md) |
-| 最终交付与复现清单 | [交付清单](docs/delivery.md) |
 | AI 辅助开发披露 | [AI 使用记录](docs/ai-usage.md) |
 
 ## 复现与共同协议
@@ -30,6 +30,7 @@ AnomalyDINO、Part 3 一个可控改进，并交付 CVPR 格式报告、可复�
 | 两个官方模型的本地环境、版本与检查 | [复现环境配置](docs/reproduction_setup.md) |
 | Part 1 方法与原始报告草稿 | [Part 1 报告草稿](docs/part1_report_draft.md) |
 | Part 2 正式对照表、效率与困难样例 | [Part 2 实验报告](docs/part2_report.md) |
+| 同一批蜡烛图上的方形缩放与官方短边缩放对照 | [几何对照结果与热图](docs/part2_geometry_check.md) |
 | Part 3 实现、对照、消融与复现命令 | [实验报告](docs/part3_report.md) / [冻结协议](docs/part3_protocol.md) |
 | 项目范围、评分要求与验收 | [项目章程](docs/charter.md) |
 | 方法路线、模块边界与数据流 | [系统架构](docs/architecture.md) |
@@ -101,7 +102,8 @@ GitHub Actions 运行同一检查。检查通过表示仓库文档结构符合�
 ## 复现 Part 1 结果
 
 ```powershell
-# 1) 下载 VisA（约 1.84 GB），ModelScope 国内较快；hf-mirror 备用
+# 1) 在当前 Python 环境安装基线依赖，并准备六类 VisA
+python -m pip install -r requirements.txt
 curl.exe -L --ssl-no-revoke -o data/VisA_20220922.tar `
   "https://modelscope.cn/datasets/zxgtwy/VisA_20220922.tar/resolve/master/VisA_20220922.tar"
 tar -xf data/VisA_20220922.tar -C data
@@ -123,36 +125,31 @@ python -m part1_baseline.summarize --tag v1_corrected
 已经完成。正式配置为 448 输入、layer2、固定前 20 通道、相同参考清单，命令与限制见
 [Part 1b 设计](docs/part1b_design.md)。
 
-先完成上面的 VisA 数据准备。首次安装与固定版本说明见
-[复现环境配置](docs/reproduction_setup.md)；`general` 保留，DINO 环境及特征缓存在 D 盘。
-从项目根目录执行：
+先完成上面的 VisA 数据准备。下列命令从仓库根目录执行，使用 Git、Conda 和 PowerShell。环境与权重默认保存在仓库的 `third_party/fewshot-runtime`。其他可写目录及 Python 虚拟环境安装步骤见[版本与环境说明](docs/reproduction_setup.md)。
 
 ```powershell
 # 首次准备环境、官方代码和 ViT-S/14 骨干权重
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup_reproduction_envs.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup_reproduction_envs.ps1 -Device cpu
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare_part2_backbone.ps1
-conda activate D:\SteamLibrary\fewshot-envs\anomalydino
+conda activate ./third_party/fewshot-runtime/anomalydino-cpu
 
-# 复用 Part 1 清单；已有不同清单会拒绝覆盖，应先与队友核对
+# 按数据划分验证固定参考文件名，并准备运行目录下的副本
 python scripts/generate_references.py
 python scripts/validate_part2_protocol.py
 
 # 默认六类 × 1/2/4/8-shot × seed 0/1/2，共 72 配置
-python -m part2_anomalydino.runner --device cpu
+python -m part2_anomalydino --device cpu
 python -m part2_anomalydino.summarize
 python scripts/audit_part2.py
 
-# 最新 Part 1 max 基线，用同一套修正指标生成正式比较
-python -m part1_baseline.run --tag v1_corrected --aggregation max
-python -m part1_baseline.summarize --tag v1_corrected
+# 复用上节已生成的 Part 1 结果
+# 可选：以下报告生成命令会更新 docs 下的派生表和图，建议在独立检出中运行
 python scripts/report_part2.py
 ```
 
 完整结果与特征缓存仅保留本地。`--device auto` 自动选择设备；可用 CUDA 时可显式指定
 `--device cuda:0 --results-dir results_part2/gpu`。不同设备/版本不能覆盖已有运行目录；
-默认缓存位于 `D:\SteamLibrary\fewshot-envs\part2_feature_cache`。同一运行标识支持断点续跑，
-汇总和审计要求完整 72 配置；仅冒烟检查可用 `--categories candle --shots 1 --seeds 0`
-并指定新的结果目录。
+同一运行标识支持断点续跑。首次验证可运行 `python -m part2_anomalydino --device cpu --categories candle --shots 1 --seeds 0 --results-dir results_part2/smoke`。完整汇总和审计需要全部 72 个配置。
 
 准确性评价包含全部正常和异常测试图及 mask。CPU 测量与 GPU 效率不能混报，GPU 未测时
 显存记录为 `null`。输入采用与基线共同的 448×448 方形协议，属于项目协议适配复现，
@@ -161,7 +158,9 @@ python scripts/report_part2.py
 本次还单独完成 GPU 运行，完整复现/核对命令为：
 
 ```powershell
-python -m part2_anomalydino.runner --device cuda:0 --results-dir results_part2/gpu
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup_reproduction_envs.ps1 -Device cuda
+conda activate ./third_party/fewshot-runtime/anomalydino-cuda
+python -m part2_anomalydino --device cuda:0 --results-dir results_part2/gpu
 python -m part2_anomalydino.summarize --results-dir results_part2/gpu
 python scripts/audit_part2.py --results-dir results_part2/gpu
 python scripts/compare_part2_devices.py
@@ -173,20 +172,20 @@ python scripts/report_part2.py --results-dir results_part2/gpu
 
 ## 复现 Part 3（选择性复检）
 
-复用已完成的 GPU Part 2 输出、原 Part 1 参考文件和精确身份的特征缓存，在现有 DINO
-环境运行；无需重新提取骨干特征。先固定无标签复检名单，再连接真值评价：
+在 DINO 环境中指定完整的 Part 2 结果目录。以下示例复现报告所用的 GPU 路线；CPU 路线将 `--part2-results` 改为 `results_part2`。Part 3 根据所选运行定位并验证缓存。先冻结复检名单，再连接真值评价。
 
 ```powershell
-python -m part3_selective.prepare --data-root data/VisA_pytorch/1cls --part2-results results_part2/gpu --references results_part1/references.json --feature-cache D:/SteamLibrary/fewshot-envs/part2_feature_cache/c602455bcd35adeb33fb9356 --output results_part3
+python -m part3_selective.prepare --data-root data/VisA_pytorch/1cls --part2-results results_part2/gpu --references results_part1/references.json --output results_part3
 python -m part3_selective.run all --results-dir results_part3
 python scripts/audit_part3.py
 python scripts/benchmark_part3.py
+# 可选：重建 docs 下的 Part 3 图表
 python scripts/report_part3.py
 ```
 
 完整实验、逐类表、风险—覆盖率、随机对照、热图负结果与开销边界见
 [Part 3 实验报告](docs/part3_report.md)。新队列保存在 `results_part3/`，不覆盖原分数；
-VisA 已有真值可做离线对照，当前没有人工复检实测。最终 CVPR 报告和 demo 集成仍待完成。
+报告中的剩余自动错误使用 VisA 真值做离线评价。交互演示和视频见本页顶部。
 
 ## 目录规划
 

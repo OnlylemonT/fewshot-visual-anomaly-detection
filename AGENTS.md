@@ -2,7 +2,7 @@
 
 This is a two-person AIAA 3201 Project 2 repository (few-shot industrial visual
 anomaly detection). Parts 1 and 2 are evaluated; Part 3 selective prediction is
-implemented and evaluated under docs/part3_protocol.md. Final report/demo remain.
+implemented and evaluated under docs/part3_protocol.md. See docs/delivery.md for the report and demo.
 
 - Read README.md, docs/charter.md, docs/contracts.md and the relevant design
   before changing a module. The assignment PDF and the two-person plan docx are

@@ -1,0 +1,428 @@
+{
+  "candle": {
+    "shot1_seed0": [
+      "0023.JPG"
+    ],
+    "shot1_seed1": [
+      "0025.JPG"
+    ],
+    "shot1_seed2": [
+      "0028.JPG"
+    ],
+    "shot2_seed0": [
+      "0023.JPG",
+      "0025.JPG"
+    ],
+    "shot2_seed1": [
+      "0028.JPG",
+      "0029.JPG"
+    ],
+    "shot2_seed2": [
+      "0030.JPG",
+      "0031.JPG"
+    ],
+    "shot4_seed0": [
+      "0023.JPG",
+      "0025.JPG",
+      "0028.JPG",
+      "0029.JPG"
+    ],
+    "shot4_seed1": [
+      "0030.JPG",
+      "0031.JPG",
+      "0032.JPG",
+      "0033.JPG"
+    ],
+    "shot4_seed2": [
+      "0034.JPG",
+      "0035.JPG",
+      "0036.JPG",
+      "0037.JPG"
+    ],
+    "shot8_seed0": [
+      "0023.JPG",
+      "0025.JPG",
+      "0028.JPG",
+      "0029.JPG",
+      "0030.JPG",
+      "0031.JPG",
+      "0032.JPG",
+      "0033.JPG"
+    ],
+    "shot8_seed1": [
+      "0034.JPG",
+      "0035.JPG",
+      "0036.JPG",
+      "0037.JPG",
+      "0038.JPG",
+      "0039.JPG",
+      "0040.JPG",
+      "0041.JPG"
+    ],
+    "shot8_seed2": [
+      "0042.JPG",
+      "0043.JPG",
+      "0044.JPG",
+      "0045.JPG",
+      "0047.JPG",
+      "0048.JPG",
+      "0049.JPG",
+      "0050.JPG"
+    ]
+  },
+  "capsules": {
+    "shot1_seed0": [
+      "023.JPG"
+    ],
+    "shot1_seed1": [
+      "025.JPG"
+    ],
+    "shot1_seed2": [
+      "028.JPG"
+    ],
+    "shot2_seed0": [
+      "023.JPG",
+      "025.JPG"
+    ],
+    "shot2_seed1": [
+      "028.JPG",
+      "029.JPG"
+    ],
+    "shot2_seed2": [
+      "030.JPG",
+      "031.JPG"
+    ],
+    "shot4_seed0": [
+      "023.JPG",
+      "025.JPG",
+      "028.JPG",
+      "029.JPG"
+    ],
+    "shot4_seed1": [
+      "030.JPG",
+      "031.JPG",
+      "032.JPG",
+      "033.JPG"
+    ],
+    "shot4_seed2": [
+      "034.JPG",
+      "035.JPG",
+      "036.JPG",
+      "037.JPG"
+    ],
+    "shot8_seed0": [
+      "023.JPG",
+      "025.JPG",
+      "028.JPG",
+      "029.JPG",
+      "030.JPG",
+      "031.JPG",
+      "032.JPG",
+      "033.JPG"
+    ],
+    "shot8_seed1": [
+      "034.JPG",
+      "035.JPG",
+      "036.JPG",
+      "037.JPG",
+      "038.JPG",
+      "039.JPG",
+      "040.JPG",
+      "041.JPG"
+    ],
+    "shot8_seed2": [
+      "042.JPG",
+      "043.JPG",
+      "044.JPG",
+      "045.JPG",
+      "047.JPG",
+      "048.JPG",
+      "049.JPG",
+      "050.JPG"
+    ]
+  },
+  "cashew": {
+    "shot1_seed0": [
+      "024.JPG"
+    ],
+    "shot1_seed1": [
+      "025.JPG"
+    ],
+    "shot1_seed2": [
+      "026.JPG"
+    ],
+    "shot2_seed0": [
+      "024.JPG",
+      "025.JPG"
+    ],
+    "shot2_seed1": [
+      "026.JPG",
+      "027.JPG"
+    ],
+    "shot2_seed2": [
+      "028.JPG",
+      "029.JPG"
+    ],
+    "shot4_seed0": [
+      "024.JPG",
+      "025.JPG",
+      "026.JPG",
+      "027.JPG"
+    ],
+    "shot4_seed1": [
+      "028.JPG",
+      "029.JPG",
+      "030.JPG",
+      "031.JPG"
+    ],
+    "shot4_seed2": [
+      "032.JPG",
+      "033.JPG",
+      "034.JPG",
+      "035.JPG"
+    ],
+    "shot8_seed0": [
+      "024.JPG",
+      "025.JPG",
+      "026.JPG",
+      "027.JPG",
+      "028.JPG",
+      "029.JPG",
+      "030.JPG",
+      "031.JPG"
+    ],
+    "shot8_seed1": [
+      "032.JPG",
+      "033.JPG",
+      "034.JPG",
+      "035.JPG",
+      "036.JPG",
+      "037.JPG",
+      "038.JPG",
+      "039.JPG"
+    ],
+    "shot8_seed2": [
+      "040.JPG",
+      "041.JPG",
+      "042.JPG",
+      "043.JPG",
+      "044.JPG",
+      "045.JPG",
+      "046.JPG",
+      "047.JPG"
+    ]
+  },
+  "chewinggum": {
+    "shot1_seed0": [
+      "023.JPG"
+    ],
+    "shot1_seed1": [
+      "024.JPG"
+    ],
+    "shot1_seed2": [
+      "025.JPG"
+    ],
+    "shot2_seed0": [
+      "023.JPG",
+      "024.JPG"
+    ],
+    "shot2_seed1": [
+      "025.JPG",
+      "026.JPG"
+    ],
+    "shot2_seed2": [
+      "027.JPG",
+      "028.JPG"
+    ],
+    "shot4_seed0": [
+      "023.JPG",
+      "024.JPG",
+      "025.JPG",
+      "026.JPG"
+    ],
+    "shot4_seed1": [
+      "027.JPG",
+      "028.JPG",
+      "029.JPG",
+      "030.JPG"
+    ],
+    "shot4_seed2": [
+      "031.JPG",
+      "032.JPG",
+      "033.JPG",
+      "034.JPG"
+    ],
+    "shot8_seed0": [
+      "023.JPG",
+      "024.JPG",
+      "025.JPG",
+      "026.JPG",
+      "027.JPG",
+      "028.JPG",
+      "029.JPG",
+      "030.JPG"
+    ],
+    "shot8_seed1": [
+      "031.JPG",
+      "032.JPG",
+      "033.JPG",
+      "034.JPG",
+      "035.JPG",
+      "036.JPG",
+      "037.JPG",
+      "038.JPG"
+    ],
+    "shot8_seed2": [
+      "039.JPG",
+      "040.JPG",
+      "041.JPG",
+      "042.JPG",
+      "043.JPG",
+      "044.JPG",
+      "045.JPG",
+      "046.JPG"
+    ]
+  },
+  "fryum": {
+    "shot1_seed0": [
+      "024.JPG"
+    ],
+    "shot1_seed1": [
+      "025.JPG"
+    ],
+    "shot1_seed2": [
+      "026.JPG"
+    ],
+    "shot2_seed0": [
+      "024.JPG",
+      "025.JPG"
+    ],
+    "shot2_seed1": [
+      "026.JPG",
+      "027.JPG"
+    ],
+    "shot2_seed2": [
+      "028.JPG",
+      "029.JPG"
+    ],
+    "shot4_seed0": [
+      "024.JPG",
+      "025.JPG",
+      "026.JPG",
+      "027.JPG"
+    ],
+    "shot4_seed1": [
+      "028.JPG",
+      "029.JPG",
+      "030.JPG",
+      "031.JPG"
+    ],
+    "shot4_seed2": [
+      "032.JPG",
+      "033.JPG",
+      "034.JPG",
+      "035.JPG"
+    ],
+    "shot8_seed0": [
+      "024.JPG",
+      "025.JPG",
+      "026.JPG",
+      "027.JPG",
+      "028.JPG",
+      "029.JPG",
+      "030.JPG",
+      "031.JPG"
+    ],
+    "shot8_seed1": [
+      "032.JPG",
+      "033.JPG",
+      "034.JPG",
+      "035.JPG",
+      "036.JPG",
+      "037.JPG",
+      "038.JPG",
+      "039.JPG"
+    ],
+    "shot8_seed2": [
+      "040.JPG",
+      "041.JPG",
+      "042.JPG",
+      "043.JPG",
+      "044.JPG",
+      "045.JPG",
+      "046.JPG",
+      "047.JPG"
+    ]
+  },
+  "pipe_fryum": {
+    "shot1_seed0": [
+      "024.JPG"
+    ],
+    "shot1_seed1": [
+      "025.JPG"
+    ],
+    "shot1_seed2": [
+      "026.JPG"
+    ],
+    "shot2_seed0": [
+      "024.JPG",
+      "025.JPG"
+    ],
+    "shot2_seed1": [
+      "026.JPG",
+      "027.JPG"
+    ],
+    "shot2_seed2": [
+      "028.JPG",
+      "029.JPG"
+    ],
+    "shot4_seed0": [
+      "024.JPG",
+      "025.JPG",
+      "026.JPG",
+      "027.JPG"
+    ],
+    "shot4_seed1": [
+      "028.JPG",
+      "029.JPG",
+      "030.JPG",
+      "031.JPG"
+    ],
+    "shot4_seed2": [
+      "032.JPG",
+      "033.JPG",
+      "034.JPG",
+      "035.JPG"
+    ],
+    "shot8_seed0": [
+      "024.JPG",
+      "025.JPG",
+      "026.JPG",
+      "027.JPG",
+      "028.JPG",
+      "029.JPG",
+      "030.JPG",
+      "031.JPG"
+    ],
+    "shot8_seed1": [
+      "032.JPG",
+      "033.JPG",
+      "034.JPG",
+      "035.JPG",
+      "036.JPG",
+      "037.JPG",
+      "038.JPG",
+      "039.JPG"
+    ],
+    "shot8_seed2": [
+      "040.JPG",
+      "041.JPG",
+      "042.JPG",
+      "043.JPG",
+      "044.JPG",
+      "045.JPG",
+      "046.JPG",
+      "047.JPG"
+    ]
+  }
+}

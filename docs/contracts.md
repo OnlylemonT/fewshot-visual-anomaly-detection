@@ -19,8 +19,11 @@ Part 3 在保留本契约原始分数、阈值和 AUROC 的基础上增加独立
 - 每类 `train/good` 按文件名排序，前 20 张预留做 OK/NG 校准，排除在所有参考选择之外。
 - 其余正常图按 `sorted(files)[seed*shot:(seed+1)*shot]` 做确定性切片，得到
   `1/2/4/8-shot × seed 0/1/2` 的参考集。
-- 参考文件名全量存档于 `results_part1/references.json`，Part 2/3 必须复用，不得改用
-  别的采样。
+- 六类共 72 组参考文件名见[固定清单](../config/references.json)，SHA-256 为
+  `5918de6acb0f0d4849512ce2ce4e0ab46abf72e89804cdbf75321ab377563d53`。
+  数据准备后运行 `python scripts/generate_references.py`，按本机训练文件核对清单，
+  再生成 Part 1/2/3 共用的 `results_part1/references.json`。旧清单的文件名相同但
+  JSON 格式不同也可用于实验；打包固定版本 demo 时使用仓库内的固定清单。
 
 ## 3. 预处理与评分
 

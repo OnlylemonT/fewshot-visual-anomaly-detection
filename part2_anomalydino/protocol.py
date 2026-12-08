@@ -1,10 +1,31 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
 from part1_baseline.config import CATEGORIES, N_CALIBRATION, SEEDS, SHOTS
 from part1_baseline.dataset import category_paths, list_sorted_files, select_reference_files
+
+
+def feature_cache_from_manifest(manifest: dict) -> Path:
+    """Find the cache named by the recorded DinoBackend identity and command."""
+    cache_root = manifest.get("command", {}).get("cache_dir")
+    if not cache_root:
+        raise ValueError("No cache_dir in the Part 2 command; pass --feature-cache with the exact cache directory")
+    # These are the identity fields hashed by the frozen backend before it adds
+    # run-specific data such as the reference manifest and evaluation settings.
+    fields = ("official_commit", "dinov2_commit", "weights_sha256", "model", "resolution",
+              "resize", "torch", "dtype", "device", "normalization", "feature_layer", "pca_seed")
+    identity = {key: manifest[key] for key in fields}
+    fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
+    directory = Path(cache_root) / fingerprint
+    if not (directory / "identity.json").is_file():
+        raise FileNotFoundError(
+            f"Missing Part 2 cache at {directory}. If it was moved, pass --feature-cache "
+            "with the exact fingerprint directory containing identity.json."
+        )
+    return directory
 
 
 def load_references(path: str | Path, data_root: str | Path) -> dict[str, dict[str, list[str]]]:

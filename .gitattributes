@@ -1,0 +1,2 @@
+# The released demo authenticates the exact bytes of the historical manifest.
+config/references.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

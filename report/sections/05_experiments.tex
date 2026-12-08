@@ -6,7 +6,7 @@ Audits compare tied-score AUROC/AP with scikit-learn, check complete test lists,
 
 \begin{table*}[t]
 \centering\small\input{tables/image_auc}
-\caption{Image AUROC (\%, mean $\pm$ sample standard deviation across three reference sets). MACRO averages six categories within each reference index before calculating variability. DINO + review has identical full-test AUROC because scores are unchanged. Historical test-informed template choices are disclosed in the text.}
+\caption{Image AUROC (\%, mean $\pm$ sample standard deviation across three reference sets). MACRO averages the six categories within each reference index. The template comparison is exploratory because test feedback informed aggregation and alignment. Review preserves DINO scores and full-test AUROC.}
 \label{tab:image}
 \end{table*}
 
@@ -19,7 +19,7 @@ Audits compare tied-score AUROC/AP with scikit-learn, check complete test lists,
 \subsection{Detection and localization}
 Tables~\ref{tab:image} and \ref{tab:pixel} include all required categories and shots. Four-shot DINO image AUROC is $96.02\pm0.22$ versus template $56.11\pm4.20$; pixel AUROC is $98.56\pm0.05$ versus $79.14\pm0.34$. From one to eight references, DINO macro image AUROC rises from $94.26$ to $96.41$, and pixel AUROC from $98.23$ to $98.67$. Categories need not improve monotonically: pipe\_fryum image AUROC decreases from four to eight references.
 
-Results are consistent with patch features tolerating variation that templates treat as anomalous. They do not isolate representation, rotation, PCA, or retrieval as the sole cause, since these were not separately ablated here. Strong localization also does not guarantee a correct binary decision. Q95 from 20 normal images yields four-shot test FPR $10.59\%$ and FNR $17.89\%$, not a $5\%$ false-alarm guarantee.
+Input geometry affected detection and localization differently. On all 200 candle test images at four shots and reference index 0, we replaced square resizing with upstream short-edge resizing and patch cropping. With the same references and $448\times448$ evaluation grid, image AUROC fell from $93.52\%$ to $91.64\%$ while pixel AUROC rose from $98.34\%$ to $98.73\%$. This check covers one category and reference set. Across the six classes, the four-shot Q95 rule yields test FPR $10.59\%$ and FNR $17.89\%$.
 
 Optional ResNet18 layer2, fixed-20-channel PatchCore-lite reached eight-shot image/pixel AUROC $66.46\pm1.01$/$87.39\pm0.08$. It omits multi-layer fusion, coreset selection, and original reweighting, and its development involved test feedback. It is exploratory context, not an independent full reproduction or the Part 3 improvement.
 

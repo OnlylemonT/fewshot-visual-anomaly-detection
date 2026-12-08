@@ -1,133 +1,102 @@
-# AnomalyDINO / AnomalyCLIP 复现环境
+# AnomalyDINO 复现环境
 
-返回[项目说明](../README.md)。本次任务关联 [Issue #16](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/issues/16)。
-配置日期：2026-11-12；范围仅为官方代码克隆、依赖安装与环境检查。
+从仓库根目录运行以下命令。必做实验使用 Python 3.11、PyTorch 2.7.1、torchvision 0.22.1 和 CPU FAISS 1.7.4。CPU 模式可以完成推理和复检。CUDA 模式在兼容的 NVIDIA GPU 上运行骨干特征提取；两种模式均使用 CPU 检索。固定的 NumPy、SciPy、scikit-learn 和其他依赖见 [DINO 依赖](../config/requirements-anomalydino.txt)。
 
-**2026-11-13 补充**：本页下方 CUDA PASS 是配置当天的历史检查。当前会话受限进程及用户
-普通 PowerShell 起初无法访问显卡；提升权限只读检查后，RTX 4060 状态正常，CUDA
-实际运算再次通过。Part 2 的 CPU 与 GPU 运行分目录保存；不要把环境检查
-当作 GPU 模型评价。实际骨干加载、准确性结果及效率口径见
-[项目进度](project_status_20261113.md)。`general` 未改动。
+## Windows 安装
 
-## 1. 课程依据与边界
-
-已阅读当前本地课程 PDF 全部 5 页，核对第 5.2、6.1、6.2 节：必做复现为
-AnomalyDINO，AnomalyCLIP 是可选扩展；本次按用户要求同时准备两个方法。
-当前 PDF 要求 VisA 官方 `1cls` 六类，像素 AUROC 必做，AP/AUPRO 可选。
-本地 2026-11-09 可行性核查中关于 MVTec/Wild 必做、像素 AP/AUPRO 必做的描述
-与当前 PDF 不符，不能继续用作本次需求依据。
-
-本次不加载模型、不下载骨干权重、不训练、不推理、不评价。官方 AnomalyCLIP 仓库
-自带的提示检查点随 Git 克隆保留在本地，未加载。未修改官方源代码、算法或
-[接口契约](contracts.md)。环境检查通过不等于复现完成。
-
-后续 AnomalyDINO 必须使用 `dinov2_vits14`、448、agnostic、1/2/4/8-shot、seed
-0/1/2，并复用 `results_part1/references.json`。当前历史参考清单尚未恢复，不能
-用官方默认采样静默替代；正式运行前还要接入六类筛选与参考/校准排除。
-逐图 CSV 继续使用 `file,label,score,threshold,pred,error`，测试标签只用于评价。
-
-## 2. 官方代码与版本
-
-| 方法 | 本地目录（Git 忽略） | 官方仓库 | 固定提交 |
-| --- | --- | --- | --- |
-| AnomalyDINO | `third_party/AnomalyDINO` | [dammsi/AnomalyDINO](https://github.com/dammsi/AnomalyDINO) | `b9d1c2648e3a5247437d4d953d907a8f3d994457` |
-| AnomalyCLIP | `third_party/AnomalyCLIP` | [zqhang/AnomalyCLIP](https://github.com/zqhang/AnomalyCLIP) | `3911738c0867544f545a076ad78f3f11d9ecbfdf` |
-
-AnomalyCLIP 的 VisA 评价提示检查点为
-`checkpoints/9_12_4_multiscale_visa/epoch_15.pth`；根据官方 README，这是用 MVTec AD
-辅助训练、用于其他数据集评价的版本。官方 `test.sh` 中 VisA 段也指向此目录，
-不能使用为 MVTec 评价准备的另一组检查点。文件 SHA-256：
-
-```text
-415c5dcb52668b8c33fb9c1a351c686d632b919df5b384d63fa9ce7a2338ced4
-```
-
-该文件是提示参数检查点，不是完整 CLIP 骨干权重。未来首次模型加载仍需获取骨干权重，
-本次未做这一步。克隆时上游两份仅大小写不同的旧 `.pyc` 文件触发 Windows 警告；
-冲突涉及 Python 3.8 缓存，不涉及源代码。
-
-## 3. 为什么没有直接安装到 general
-
-实测 `general` 是 Python 3.11.16、PyTorch 2.7.1+cu118、torchvision 0.22.1+cu118、
-NumPy 2.4.6，CUDA 可用，显卡为 RTX 4060 Laptop（8188 MiB），驱动 555.97。
-它同时装有多种其他项目依赖。
-
-- AnomalyDINO 官方要求 `numpy==1.26`，直接安装会降级共享环境的 NumPy。
-- AnomalyCLIP 官方固定 PyTorch 2.0.0、torchvision 0.15.1、SciPy 1.9.1；这组依赖
-  使用 Python 3.10 更合适，不能直接套到当前 Python 3.11 的 `general`。
-- 两模型独立环境也避免 SciPy 1.9.1 的 NumPy `<1.25` 限制与 DINO 的 NumPy 1.26 冲突。
-
-因此保留 `general`，在 D 盘新建环境。D 盘根目录对当前账号只读；选用实测可写的
-`D:\SteamLibrary\fewshot-envs` 独立目录，只存放本任务文件。
-
-| 项目 | AnomalyDINO | AnomalyCLIP |
-| --- | --- | --- |
-| 环境 | `D:\SteamLibrary\fewshot-envs\anomalydino` | `D:\SteamLibrary\fewshot-envs\anomalyclip` |
-| Python 实测版本 | 3.11.18 | 3.10.22 |
-| PyTorch / torchvision | 2.7.1+cu118 / 0.22.1+cu118 | 2.0.0+cu118 / 0.15.1+cu118 |
-| NumPy / SciPy | 1.26.0 / 1.11.4 | 1.24.4 / 1.9.1 |
-| 检索 | faiss-cpu 1.7.4 | 不需要 FAISS |
-| 依赖入口 | [DINO 固定依赖](../config/requirements-anomalydino.txt) | [CLIP 固定依赖](../config/requirements-anomalyclip.txt) |
-
-DINO 官方没有固定 PyTorch 版本，因此沿用 `general` 中已验证的 CUDA 版本组合；
-CPU FAISS 是官方支持的选项，未来运行需加 `--faiss_on_cpu`，GPU 仍负责特征提取。
-AnomalyCLIP 保留官方列出的版本，并补齐遗漏的 `ftfy`、`regex`、`tabulate`、`thop`、
-OpenCV 等实际导入依赖。其代码使用 `pkg_resources`，故固定 setuptools 69.5.1。
-
-初次检查发现 faiss-cpu 1.8.0.post1 的 `libomp140.x86_64.dll` 与 PyTorch 的
-`libiomp5md.dll` 同时初始化会导致进程退出；换成 1.7.4 后检查通过。没有设置
-`KMP_DUPLICATE_LIB_OK`，也没有删除或替换 DLL 来掩盖问题。
-
-## 4. 配置与使用
-
-从项目根目录执行下列脚本只安装环境并检查可用性；脚本不会调用官方训练或评价入口。
-支持用 `-EnvRoot 'D:\其他可写目录\fewshot-envs'` 指定其他 D 盘位置。
+准备 64 位 Windows、Git、Conda、PowerShell，以及可访问 GitHub、PyTorch、PyPI 和权重服务器的网络。默认在本仓库忽略的 `third_party/fewshot-runtime` 下保存环境、权重和特征缓存。若需要更换目录，请先在同一终端设置 `$env:FEWSHOT_RUNTIME_ROOT` 为有写权限的绝对路径，例如 `$env:FEWSHOT_RUNTIME_ROOT = 'C:\ml\fewshot'`。数据与输出位置可通过对应命令的参数设置。
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup_reproduction_envs.ps1
+# CPU；如使用 NVIDIA CUDA 11.8 轮子，将 cpu 改成 cuda
+$device = 'cpu'
+.\scripts\setup_reproduction_envs.ps1 -Device $device
+.\scripts\prepare_part2_backbone.ps1
+
+$runtime = if ($env:FEWSHOT_RUNTIME_ROOT) { $env:FEWSHOT_RUNTIME_ROOT } else { (Resolve-Path 'third_party/fewshot-runtime').Path }
+conda activate (Join-Path $runtime "anomalydino-$device")
+python scripts/check_reproduction_env.py anomalydino --device $device
 ```
 
-[配置脚本](../scripts/setup_reproduction_envs.ps1) 将 Conda 包缓存、pip 缓存与安装临时文件
-放在同一 D 盘根目录的 `conda_pkgs`、`pip_cache`、`tmp` 子目录；通过环境变量为
-后续 DINOv2/Hub 下载设置 `TORCH_HOME`、`HF_HOME`、`XDG_CACHE_HOME`，同样位于 D 盘。
-已有第三方克隆若提交不同，脚本会停止以便检查，不覆盖已有代码。
+脚本分别安装 CPU 或 cu118 轮子，使用不同的环境目录。检查包括合成张量运算、torchvision NMS、CPU FAISS 简单检索、上游模块导入和 `pip check`。GPU 模式还检查 CUDA 可用性。模型及数据的验收使用下方推理命令。
 
-注意：此版 AnomalyCLIP 的 `model_load.py` 实际默认下载路径写死为作者的 Linux
-`/remote-home/.../.cache/clip`，不会读取上述环境变量。后续实现评价适配时，必须向
-`AnomalyCLIP_lib.load` 显式传入 `download_root`（如
-`D:\SteamLibrary\fewshot-envs\clip_cache`）；本次保留官方源码，未执行这段加载。
+如需可选的 AnomalyCLIP 环境，可向配置脚本添加 `-IncludeAnomalyCLIP`。该环境独立使用 Python 3.10、PyTorch 2.0.0 与 torchvision 0.15.1，其他版本见 [CLIP 依赖](../config/requirements-anomalyclip.txt)。本项目的正式对照仅使用 AnomalyDINO。
 
-日常在项目根目录激活所需环境：
+## Windows CPU 使用 venv
+
+已安装 64 位 CPython 3.11 的机器也可直接使用标准库 venv。下列 PowerShell 命令从仓库根目录执行。若已克隆上游代码，保留已有目录并用 `git -C third_party/AnomalyDINO rev-parse HEAD` 核对指定提交。
 
 ```powershell
-conda activate D:\SteamLibrary\fewshot-envs\anomalydino
-python scripts/check_reproduction_env.py anomalydino
-
-conda activate D:\SteamLibrary\fewshot-envs\anomalyclip
-python scripts/check_reproduction_env.py anomalyclip
+if (-not $env:FEWSHOT_RUNTIME_ROOT) { $env:FEWSHOT_RUNTIME_ROOT = Join-Path $PWD 'third_party/fewshot-runtime' }
+$venv = Join-Path $env:FEWSHOT_RUNTIME_ROOT 'anomalydino-venv'
+py -3.11 -m venv $venv
+& (Join-Path $venv 'Scripts/Activate.ps1')
+$env:MPLCONFIGDIR = Join-Path $env:FEWSHOT_RUNTIME_ROOT 'matplotlib'
+python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu -c config/requirements-anomalydino.txt
+python -m pip install -r config/requirements-anomalydino.txt
+git clone https://github.com/dammsi/AnomalyDINO.git third_party/AnomalyDINO
+git -C third_party/AnomalyDINO checkout --detach b9d1c2648e3a5247437d4d953d907a8f3d994457
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare_part2_backbone.ps1
+python scripts/check_reproduction_env.py anomalydino --device cpu
 ```
 
-配置脚本使用前需能调用 `conda`、`git`，并能联网访问 GitHub、Conda、PyPI 和
-PyTorch cu118 下载源。不会自动安装 GPU 驱动。
+骨干准备脚本会克隆并固定 DINOv2、下载官方 ViT-S/14 权重并校验 SHA-256。终端限制激活脚本时，后续各处的 `python` 均可改为 `& (Join-Path $venv 'Scripts/python.exe')`。
 
-## 5. 验证记录
+## Linux CPU 手动安装
 
-两个环境均通过检查：
+在仓库根目录使用 Python 3.11、Git 和 curl。以下命令供首次配置。已有上游检出时，直接核对其固定版本。
 
-| 检查 | AnomalyDINO | AnomalyCLIP |
-| --- | --- | --- |
-| 官方模块及实际依赖导入 | PASS | PASS |
-| CUDA 11.8 合成张量运算 | PASS | PASS |
-| torchvision CUDA NMS | PASS | PASS |
-| CPU FAISS 合成检索 | PASS | 不适用 |
-| `pip check` | 无损坏依赖 | 无损坏依赖 |
+```bash
+export FEWSHOT_RUNTIME_ROOT="${FEWSHOT_RUNTIME_ROOT:-$PWD/third_party/fewshot-runtime}"
+python3.11 -m venv "$FEWSHOT_RUNTIME_ROOT/anomalydino-cpu"
+source "$FEWSHOT_RUNTIME_ROOT/anomalydino-cpu/bin/activate"
+python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu -c config/requirements-anomalydino.txt
+python -m pip install -r config/requirements-anomalydino.txt
 
-检查设备为同一块 RTX 4060 Laptop。PyTorch 安装包通过官方索引提供的 SHA-256
-校验后安装；未改动 `general`。仓库文档/配置另执行
-`python scripts/check_repository.py`；此检查仅为仓库卫生检查，不是 ML 评价。
-完整配置脚本随后在这两个已安装环境上重复执行成功（退出码 0），两次环境检查均 PASS。
+git clone https://github.com/dammsi/AnomalyDINO.git third_party/AnomalyDINO
+git -C third_party/AnomalyDINO checkout --detach b9d1c2648e3a5247437d4d953d907a8f3d994457
+git clone https://github.com/facebookresearch/dinov2.git third_party/dinov2
+git -C third_party/dinov2 checkout --detach 7764ea0f912e53c92e82eb78a2a1631e92725fc8
+mkdir -p "$FEWSHOT_RUNTIME_ROOT/wheels"
+weights="$FEWSHOT_RUNTIME_ROOT/wheels/dinov2_vits14_pretrain.pth"
+curl -fL --retry 3 https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_pretrain.pth -o "$weights"
+printf '%s  %s\n' b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9 "$weights" | sha256sum -c
+python scripts/check_reproduction_env.py anomalydino --device cpu
+```
 
-检查程序仅做官方模块导入、合成 CUDA 张量运算、torchvision CUDA NMS、DINO 的
-CPU FAISS 合成向量检索及 `pip check`。不实例化模型，不读取数据集或检查点。
-依赖快照与检查日志留在被忽略的 `third_party/`，第三方代码、检查点、原始课程 PDF、
-数据与环境均不上传 GitHub。
+## 从环境检查到实测
+
+先按 [数据说明](../data/README.md) 准备六类官方 `1cls` 数据和共同参考清单。新入口 `python -m part2_anomalydino` 为冻结的 Part 2 运行器指定当前工作环境内的权重和缓存；可显式传入 `--weights` 和 `--cache-dir`。单配置检查仍需要六类输入完整，以校验整套数据和参考清单。
+
+```powershell
+python scripts/generate_references.py
+python -m part2_anomalydino --device cpu --categories candle --shots 1 --seeds 0 --results-dir results_part2/smoke
+```
+
+正式评价去掉类别、shot 和 seed 的限制。按设备选用 `--device cpu --results-dir results_part2/cpu` 或 `--device cuda:0 --results-dir results_part2/gpu`。待同一运行的全部 72 个配置完成并通过汇总与审计，再准备 Part 3。示例采用 CPU 的结果目录。
+
+```powershell
+python -m part2_anomalydino --device cpu --results-dir results_part2/cpu
+python -m part2_anomalydino.summarize --results-dir results_part2/cpu
+python scripts/audit_part2.py --results-dir results_part2/cpu
+python -m part3_selective.prepare --data-root data/VisA_pytorch/1cls --part2-results results_part2/cpu --references results_part1/references.json --output results_part3
+python -m part3_selective.run all --results-dir results_part3
+python scripts/audit_part3.py --results-dir results_part3
+python scripts/benchmark_part3.py --results-dir results_part3
+```
+
+Part 3 读取选定运行的 `run_manifest.json`，从该运行记载的缓存根路径和设备、模型、权重等身份字段计算实际子目录，并校验 `identity.json`。若转移了既有缓存，使用 `--feature-cache "<含 identity.json 的完整子目录>"`。旧版运行器及其正式结果的源文件哈希校验保留；历史命令中显式指定的路径仍可用于重放。
+
+需要重新生成 Part 3 展示图表时，在独立的实验检出目录执行 `python scripts/report_part3.py --results-dir results_part3`。它读取该运行的两份审计及计时数据，写入 `docs/figures/part3`、`docs/tables/part3`、`docs/part3_report.md` 与 LaTeX 表。随仓库交付的图表保留在原提交。
+
+## 版本与既有实验
+
+| 组件 | 版本或哈希 |
+| --- | --- |
+| [AnomalyDINO](https://github.com/dammsi/AnomalyDINO) | `b9d1c2648e3a5247437d4d953d907a8f3d994457` |
+| [DINOv2](https://github.com/facebookresearch/dinov2) | `7764ea0f912e53c92e82eb78a2a1631e92725fc8` |
+| DINOv2 ViT-S/14 权重 | SHA-256 `b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9` |
+| [可选 AnomalyCLIP](https://github.com/zqhang/AnomalyCLIP) | `3911738c0867544f545a076ad78f3f11d9ecbfdf` |
+
+已有论文表格来自原实验机器，含独立的 CPU/GPU 运行、完整 72 配置审计和测时边界。[实验审计](experiment_audit_20261128.md) 与 [Part 2 报告](part2_report.md) 记录其证据。复现使用的骨干冻结，项目没有 VisA 训练阶段。CPU 和 GPU 的效率使用各自设备的实测值。
+
+2026-12-08 在新建的 Windows CPython 3.11.17 CPU 环境验证了上游模块、CPU 张量与检索操作。在官方数据上运行 candle、1-shot、seed 0，参考图为 `0023.JPG`；100 张正常图和 100 张异常图的图像 AUROC 为 0.9140，像素 AUROC 为 0.981627。逐图 CSV 与全部 200 张 patch 图独立重算得到相同结果。这次单配置检查也验证了 Part 3 可从该运行记录的相对缓存路径读取真实特征。

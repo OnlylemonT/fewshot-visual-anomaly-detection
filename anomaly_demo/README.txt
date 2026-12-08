@@ -12,16 +12,16 @@ Review 不代表已纠错，Automatic 不保证正确。7.94% 不是 demo 的单
 
 重新打包（维护者；使用者无需此步骤）
 Windows x64 标准 CPython 3.12.14 完整发行目录，安装 windows.lock 中固定的 CPU 依赖；使用 python -m pip install -r anomaly_demo/windows.lock（CPU 版 torch/torchvision，版本须与锁一致）。将官方 AnomalyDINO 和 dinov2 克隆放至 third_party 对应目录，使用 docs/reproduction_setup.md 与 scripts/prepare_part2_backbone.ps1 记录的固定提交和官方权重。工作树应在所发源码提交上。
-设置 VISA_REFERENCES 为正式 references.json 路径，VISA_WEIGHTS 为官方 ViT-S/14 权重路径。PROJECT 为含 data/VisA_pytorch/1cls 和 data/LICENSE-DATASET 的数据根目录，OUT 为仓库外的新目录：
+设置 VISA_REFERENCES 为仓库内 config/references.json 的绝对路径，VISA_WEIGHTS 为官方 ViT-S/14 权重路径。PROJECT 为含 data/VisA_pytorch/1cls 和 data/LICENSE-DATASET 的数据根目录，OUT 为仓库外的新目录：
   python -m anomaly_demo.build_share PROJECT OUT live
   Get-FileHash OUT/VisA-Live-Windows-x64.zip -Algorithm SHA256
 包内 version.json 记载源提交、权重、清单，upstream.json 记载上游提交与 Python 源文件哈希，runtime-packages.json 应与 windows.lock 一致。运行包、视频和验收原始输出只作为 Release 附件，不提交 Git。
 
 换电脑启动
-1. 从课程项目仓库准备 PR #24 提交 de30ced 或包含该提交的版本，将本包的 anomaly_demo 目录放在仓库根目录。
-2. 按项目 README 配置 Part 2 的 AnomalyDINO Python 环境、两个固定版本的第三方克隆、官方 DINOv2 ViT-S/14 权重及 VisA 六类官方 1cls 数据。与队友交接正式六类 references.json（SHA-256 5918de6acb0f0d4849512ce2ce4e0ab46abf72e89804cdbf75321ab377563d53）。
+1. 克隆含本说明的课程项目版本，进入仓库根目录。Windows 离线运行包用户可直接双击 Start-VisA.cmd。
+2. 按项目 README 配置 Part 2 的 AnomalyDINO Python 环境、两个固定版本的第三方克隆、官方 DINOv2 ViT-S/14 权重及 VisA 六类官方 1cls 数据。仓库内 config/references.json 已附正式六类清单（SHA-256 5918de6acb0f0d4849512ce2ce4e0ab46abf72e89804cdbf75321ab377563d53）。
 3. 在仓库根目录运行下列命令，将占位路径换成本机的文件位置。
-   python -m anomaly_demo.app --weights "PATH/TO/dinov2_vits14_pretrain.pth" --references "PATH/TO/references.json" --data "PATH/TO/VisA_pytorch/1cls" --open
+   python -m anomaly_demo.app --weights "PATH/TO/dinov2_vits14_pretrain.pth" --references config/references.json --data "PATH/TO/VisA_pytorch/1cls" --open
 4. 浏览器打开 http://127.0.0.1:8765/ 。Ctrl+C 可结束服务。缓存默认在 results_demo/demo_cache，包含上传图片的特征。网页通过本机回环地址提供服务。
 
 来源

@@ -1,4 +1,4 @@
-"""Read-only replay of frozen GPU caches; produce blind inputs, not new model outputs."""
+"""Read-only replay of a completed Part 2 run and its corresponding feature cache."""
 from __future__ import annotations
 
 import argparse
@@ -14,7 +14,7 @@ import faiss
 import numpy as np
 
 from part1_baseline.config import CATEGORIES, SHOTS, SEEDS
-from part2_anomalydino.protocol import load_references
+from part2_anomalydino.protocol import feature_cache_from_manifest, load_references
 from .core import calibration, heat_calibration, heat_strength, local_peak, opaque_id
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,6 +138,8 @@ def prepare(data_root, part2, feature_cache, out, references):
     identity = {k: v for k, v in manifest.items() if k not in non_identity}
     if hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest() != manifest["run_id"]:
         raise ValueError("Original run_id identity mismatch")
+    if feature_cache is None:
+        feature_cache = feature_cache_from_manifest(manifest)
     cache = CacheReader(feature_cache, manifest)
     faiss.omp_set_num_threads(4)
     protocol_sha = sha256(ROOT / "config/part3_protocol.json")
@@ -255,7 +257,8 @@ def prepare(data_root, part2, feature_cache, out, references):
         "references_sha256": sha256(reference_path), "cache_identity": cache.identity,
         "source_checksum_normalization": source_normalization,
         "cache_files_used": len(cache.used), "maximum_score_replay_error": max_delta,
-        "preparation_seconds": time.perf_counter()-start_all, "device": "CPU, 4 FAISS threads; frozen CUDA-run features",
+        "preparation_seconds": time.perf_counter()-start_all,
+        "device": f"CPU, 4 FAISS threads; frozen {manifest['device']}-run features",
         "gpu_memory": None, "python": platform.python_version(), "numpy": np.__version__, "faiss": faiss.__version__,
         "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "input_paths": {"data_root": str(data_root), "part2_results": str(part2), "feature_cache": str(feature_cache)},
@@ -266,7 +269,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--part2-results", type=Path, required=True)
-    parser.add_argument("--feature-cache", type=Path, required=True, help="Exact fingerprint directory containing identity.json")
+    parser.add_argument("--feature-cache", type=Path, help="Override the cache recorded by Part 2 after moving it; supply its exact fingerprint directory")
     parser.add_argument("--references", type=Path, required=True, help="Original Part 1 reference manifest, not the reformatted Part 2 copy")
     parser.add_argument("--output", type=Path, default=Path("results_part3"))
     args = parser.parse_args()

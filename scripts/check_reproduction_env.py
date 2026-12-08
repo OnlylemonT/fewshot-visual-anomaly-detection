@@ -1,4 +1,4 @@
-"""Check imports and CUDA only; never load a model, dataset, or checkpoint."""
+"""Check upstream imports and synthetic operations on the selected device."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", choices=("anomalydino", "anomalyclip"))
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     args = parser.parse_args()
     name = {"anomalydino": "AnomalyDINO", "anomalyclip": "AnomalyCLIP"}[args.model]
     repo = ROOT / "third_party" / name
@@ -26,14 +27,13 @@ def main() -> None:
     import torch
     import torchvision
 
-    if not torch.cuda.is_available():
+    if args.device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA is unavailable in this interpreter")
-    # Synthetic arithmetic checks the installed CUDA runtime, without model inference.
-    value = (torch.ones(2, device="cuda") + 1).cpu().tolist()
+    value = (torch.ones(2, device=args.device) + 1).cpu().tolist()
     assert value == [2.0, 2.0], value
     torchvision.ops.nms(
-        torch.tensor([[0., 0., 1., 1.]], device="cuda"),
-        torch.tensor([1.], device="cuda"), 0.5,
+        torch.tensor([[0., 0., 1., 1.]], device=args.device),
+        torch.tensor([1.], device=args.device), 0.5,
     )
 
     if args.model == "anomalydino":
@@ -57,9 +57,10 @@ def main() -> None:
         "torch": torch.__version__, "torchvision": torchvision.__version__,
         "numpy": np.__version__, "scipy": version("scipy"),
         "faiss_cpu": version("faiss-cpu") if args.model == "anomalydino" else None,
-        "cuda_runtime": torch.version.cuda, "gpu": torch.cuda.get_device_name(0),
+        "device": args.device, "cuda_runtime": torch.version.cuda,
+        "gpu": torch.cuda.get_device_name(0) if args.device == "cuda" else None,
         "commit": commit, "imports": modules, "status": "PASS",
-        "scope": "imports, synthetic CUDA/torchvision operations, pip check; no model inference",
+        "scope": "imports, synthetic tensor/torchvision operations, pip check; no model inference",
     }, indent=2))
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 
 from .config import N_CALIBRATION
 
@@ -34,8 +35,10 @@ def select_reference_files(train_good_files: list[str], shot: int, seed: int) ->
     return pool[seed * shot:(seed + 1) * shot]
 
 
-def save_references(references: dict, path: str) -> None:
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(references, f, indent=2, ensure_ascii=False)
+def save_references(references: dict, path: str | Path) -> None:
+    """Match the released Windows manifest on every platform (CRLF, no trailing newline)."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("w", encoding="utf-8", newline="\r\n") as stream:
+        json.dump(references, stream, indent=2, ensure_ascii=False, sort_keys=True)
 

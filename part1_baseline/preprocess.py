@@ -1,4 +1,4 @@
-"""Image loading and the "agnostic" preprocessing shared with AnomalyDINO."""
+"""Image loading and square preprocessing shared by the project detectors."""
 
 from __future__ import annotations
 
@@ -17,11 +17,10 @@ def load_rgb(path: str) -> np.ndarray:
 
 
 def prepare_image(img: np.ndarray, size: int = RESOLUTION) -> np.ndarray:
-    """Resize to (size, size) with BICUBIC, mirroring AnomalyDINO 'agnostic'.
+    """Resize both axes to size using bicubic interpolation; return float32 RGB.
 
-    AnomalyDINO resizes the shorter edge to `size` and then crops to a multiple
-    of the ViT patch size. VisA images are square, so a direct square resize is
-    equivalent. Returns a float32 RGB array in [0, 255].
+    The project uses this shape for its matched detector comparison. Upstream
+    AnomalyDINO instead resizes the shorter edge and crops to the patch grid.
     """
     pil = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     pil = pil.resize((size, size), Image.BICUBIC)

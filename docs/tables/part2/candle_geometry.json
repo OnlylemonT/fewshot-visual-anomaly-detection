@@ -1,0 +1,44 @@
+{
+  "arms": {
+    "project_square": {
+      "run_id": "1718288b5fc395dea4a0180c3cd0da312ee20bb7909c7c0a46b5050bdc23f08b",
+      "first_calibration_shape_hw": [
+        1168,
+        1284
+      ],
+      "first_patch_grid_hw": [
+        32,
+        32
+      ],
+      "image_auroc": 0.9352,
+      "pixel_auroc": 0.983431214343477,
+      "threshold": 0.18264287635684015,
+      "ok_ng_fpr_on_good": 0.13,
+      "ok_ng_fnr_on_bad": 0.13,
+      "n_test_images": 200,
+      "memory_bank_patches": 32768
+    },
+    "upstream_short_edge": {
+      "run_id": "43e45c3d83f0df816ef8b0e4fb28254c79def77a192abc2497a2dec43a0825ce",
+      "first_calibration_shape_hw": [
+        1168,
+        1284
+      ],
+      "first_patch_grid_hw": [
+        32,
+        35
+      ],
+      "image_auroc": 0.9164,
+      "pixel_auroc": 0.9872625037744872,
+      "threshold": 0.17655928805470467,
+      "ok_ng_fpr_on_good": 0.16,
+      "ok_ng_fnr_on_bad": 0.14,
+      "n_test_images": 200,
+      "memory_bank_patches": 35840
+    }
+  },
+  "short_edge_minus_square_percentage_points": {
+    "image_auroc": -1.880000000000004,
+    "pixel_auroc": 0.38312894310101875
+  }
+}
