@@ -1,6 +1,6 @@
 # 课程提交清单
 
-署名顺序为 **Yin Ming、Liu Jingyao**。Canvas 提交使用下表前两项。Windows 包供现场运行。[返回项目首页](../README.md)
+署名顺序为 **Yin Ming、Liu Jingyao**。[下载完整课程提交包](../submission/AIAA3201_Project2_Yin_Ming_Liu_Jingyao.zip?raw=true)。如 Canvas 分设提交栏，解压后分别上传署名报告和 `anomaly_demo.zip`。Windows 包供现场运行。[打包说明及校验值](../submission/README.md)
 
 | 文件 | 用途 | SHA-256 |
 | --- | --- | --- |

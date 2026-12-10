@@ -2,21 +2,27 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
+import zipfile
 from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SUBMISSION = "submission/AIAA3201_Project2_Yin_Ming_Liu_Jingyao.zip"
+SUBMISSION_SHA256 = "a5b122f6a4e36a76631278f736da5c18379c7ccbb5ff4b6786ba2e8685ee5e0b"
 REQUIRED = (
     "README.md", "CONTRIBUTING.md", "AGENTS.md",
     "docs/charter.md", "docs/architecture.md", "docs/contracts.md",
     "docs/roadmap.md", "docs/team.md", "docs/ai-usage.md",
     "docs/delivery.md", "docs/open-questions.md", "docs/project-board.md",
     "config/experiment.example.json",
+    SUBMISSION, "submission/README.md", "submission/build.py", "report/main.pdf",
+    "docs/README.md", "docs/reproduce.md", "docs/archive/README.md",
 )
 TEXT_SUFFIXES = {".md", ".json", ".yml", ".yaml", ".py", ".txt"}
 SECRET_NAME = re.compile(r"^(?:api_key.*\.txt|credentials.*\.json|.*\.(?:pem|key))$", re.I)
@@ -54,6 +60,15 @@ def main() -> int:
             continue  # Do not read a credential file even if accidentally staged.
         if not path.is_file():
             failures.append(f"Tracked file missing: {name}")
+            continue
+        if name == SUBMISSION:
+            if hashlib.sha256(path.read_bytes()).hexdigest() != SUBMISSION_SHA256:
+                failures.append(f"Submission ZIP differs from the verified course package: {name}")
+            else:
+                with zipfile.ZipFile(path) as package:
+                    report_file = "Few-Shot-Anomaly-Detection_Yin-Ming_Liu-Jingyao.pdf"
+                    if package.read(report_file) != (ROOT / "report/main.pdf").read_bytes():
+                        failures.append("Packaged report differs from report/main.pdf")
             continue
         if path.stat().st_size > 1_000_000:
             failures.append(f"File exceeds repository size limit: {name}")

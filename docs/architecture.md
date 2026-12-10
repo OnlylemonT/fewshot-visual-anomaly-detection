@@ -1,7 +1,7 @@
 # 系统架构
 
 返回[项目说明](../README.md)。本文件描述方法路线与模块边界；实现状态以各 Issue 与
-`part1_baseline/`、`part2_anomalydino/` 的代码及[项目进度](project_status_20261113.md)为准。
+`part1_baseline/`、`part2_anomalydino/` 的代码及[交付清单](delivery.md)为准。
 
 ## 1. 方法路线
 

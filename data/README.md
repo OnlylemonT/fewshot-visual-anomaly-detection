@@ -12,6 +12,5 @@ tar -xf data/VisA_20220922.tar -C data
 python scripts/prepare_data_6cls.py
 ```
 
-整理后结构：`data/VisA_pytorch/1cls/{类别}/{train,test,ground_truth}`。只准备作业
-要求的六个类别，另六个（pcb1-4、macaroni1-2）不下载。
+原始 tar 包含全部 12 类。整理脚本从官方 `1cls.csv` 读取课程要求的六个类别，生成 `data/VisA_pytorch/1cls/{类别}/{train,test,ground_truth}`。
 

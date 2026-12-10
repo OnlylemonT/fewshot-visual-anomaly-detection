@@ -1,6 +1,6 @@
 # PR #26 审阅与结构整理
 
-返回[项目说明](../README.md)。日期：2026-11-29。审阅起点是 PR #26 的
+返回[项目说明](../../README.md)。日期：2026-11-29。审阅起点是 PR #26 的
 `46284c40240daa5c8fd899bb27dfc610be80637d`，包含上轮最新流程图和同预算对照修订。
 
 ## 审阅结论
@@ -20,14 +20,14 @@
 | README 混排当前交付、历史计划和可选任务 | 当前报告/审计在前，共同协议和复现入口其次，历史与可选扩展折叠保留 |
 | 总览把 Part 3 连到完整 AUROC，可能暗示该指标提高 | 将完整检测指标与选择性指标分开；单图 demo 单列输出路径 |
 
-报告的正式阅读顺序与源码映射见[报告 README](../report/README.md)。图表/指标仍来自冻结结果；
+报告的正式阅读顺序与源码映射见[报告 README](../../report/README.md)。图表/指标仍来自冻结结果；
 无需为了正文重排重跑 DINO。报告继续使用官方 CVPR 格式、正常字号和原图资产。
 
 ## 验证与版本记录
 
-本轮验证记录在 [report/structure_review.json](../report/structure_review.json)：
+本轮验证记录在 [report/structure_review.json](../../report/structure_review.json)：
 包括编译 PDF 身份、正文/文献页数、12 项引用、七个章节、数值及原资产对照、编译警告检查。
-英文 PDF 仍以 [report/main.pdf](../report/main.pdf) 为准；本轮的新交付包另行生成，旧包保留。
+英文 PDF 仍以 [report/main.pdf](../../report/main.pdf) 为准；本轮的新交付包另行生成，旧包保留。
 
 本次修改范围是正文组织、说明文档和新版编译 PDF。没有编辑同伴的 `anomaly_demo/`，
 没有合并 PR 或改变仓库可见性，没有修改原始结果、热图或 D 盘缓存。

@@ -92,7 +92,7 @@ def main():
     macro_d = {(r["shot"], r["metric"]): r for r in dtable if r["category"] == "MACRO"}
     def cell(row):
         return f"{row['mean']:.4f}±{row['std']:.4f}"
-    lines = ["# Part 2 AnomalyDINO 实验报告", "", "返回[项目进度与交接](project_status_20261113.md)。", "",
+    lines = ["# Part 2 AnomalyDINO 实验报告", "", "相关历史记录见 [2026-11-13 Part 1 / Part 2 交接报告](archive/project_status_20261113.md)。", "",
              "本表由完整的 72 配置、逐图 CSV 和审计结果生成。参考/校准/测试划分与队友 Part 1 一致，",
              "共享指标修复了同分处理；表中标准差先按 seed 计算六类宏平均，再对三个 seed 取样本标准差。", "",
              "## 方法与公平比较", "",

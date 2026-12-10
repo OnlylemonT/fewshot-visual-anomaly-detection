@@ -7,7 +7,7 @@
 **Part 2 已完整执行并通过本机验收。** 队友 Part 1 已同步至 `main@1920600`，
 修正指标后的 max 基线、CPU DINO、GPU DINO 各完成独立 72 配置。两套 DINO 各
 11,520 条逐图记录和 11,520 张 patch 图通过审计，OK/NG 判断全部一致。
-详细逐类表、固定阈值误报/漏报、效率和六张困难样例见 [Part 2 实验报告](part2_report.md)。
+详细逐类表、固定阈值误报/漏报、效率和六张困难样例见 [Part 2 实验报告](../part2_report.md)。
 代码及报告通过 [PR #18](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/pull/18) 交付，待队友审查合并。
 
 Part 3、完整 CVPR 报告、demo 和课程提交仍需推进。当前完成的是 Part 1/2 的技术链路
@@ -30,7 +30,7 @@ CPU 与 GPU 实验独立保存，效率按实际设备说明。
 | Wild | 已有采集清单 | 补齐图片/mask 路径、命名、元数据与批次隔离规范；实拍未完成 | `docs/wild_采集清单.md` |
 | 报告 | Part 1 方法、表和失败案例草稿 | 准备 Part 2 结果、对比表和可视化；完整 CVPR 合稿仍待 Part 3 | `scripts/report_part2.py` |
 
-“本次用户侧”指你授权本会话执行的工作，AI 范围另见 [AI 使用记录](ai-usage.md)。
+“本次用户侧”指你授权本会话执行的工作，AI 范围另见 [AI 使用记录](../ai-usage.md)。
 环境工作是此前已合入的贡献。历史 A/B 岗位与聊天中的“你/他”不完全一致，
 后续人员分配以双方在 Issue 的实际认领为准。
 
@@ -132,7 +132,7 @@ PowerShell 将 xFormers 缺失提示标成 stderr，不代表模型失败，实�
 
 可通过你们约定的私有文件渠道直接发给队友。解压前保留已有不同版本结果，按包内说明
 放到项目根目录；原始结果仍不提交 Git。报告用的比较表在
-[part2_comparison_table.tex](part2_comparison_table.tex)，使用 `booktabs` 可并入 CVPR 模板。
+[part2_comparison_table.tex](../part2_comparison_table.tex)，使用 `booktabs` 可并入 CVPR 模板。
 
 ## 5. 对接后的下一步分工
 

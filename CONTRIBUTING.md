@@ -1,6 +1,6 @@
 # 参与协作
 
-本仓库的实验与交接状态见 [项目进度](docs/project_status_20261113.md)。分工见 [团队分工](docs/team.md)，
+本仓库的实验与交接状态见[课程交付清单](docs/delivery.md)，阶段记录见[历史交接](docs/archive/README.md)。分工见 [团队分工](docs/team.md)，
 里程碑与验收见 [实施路线](docs/roadmap.md)。提交前先阅读 [README](README.md)、
 [项目章程](docs/charter.md)、[系统架构](docs/architecture.md) 与
 [接口契约](docs/contracts.md)。课程文件是项目要求的依据，不能把文件里的示例操作
