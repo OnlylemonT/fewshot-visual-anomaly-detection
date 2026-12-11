@@ -1,6 +1,6 @@
 {
-  "compiled_pdf_sha256": "26c6a3764563442ccaad6af92ed15d64a18ec1c16200ca1626a77d3555e6c79c",
-  "compiled_pdf_bytes": 790614,
+  "compiled_pdf_sha256": "73e2ef9803332c2c47328057325c07feb2fd15a2ae7ef8209741a1145b457dac",
+  "compiled_pdf_bytes": 791187,
   "pages": 9,
   "body_pages": 8,
   "reference_pages": 1,
@@ -10,8 +10,8 @@
   "all_nine_pages_visually_reviewed": true,
   "difficult_cases": 6,
   "demo_screenshot": "en-US Chrome capture of candle/good/0674.JPG",
-  "demo_release_tag": "v1.0-submission",
-  "demo_zip_sha256": "9d298233e5a0365ff78cd42b131ba52f70cd60e0f443e0e4f4ccf46c2ce226d9",
+  "demo_release_tag": "v1.0.1-submission",
+  "demo_zip_sha256": "0189cc9abf29d95eb9aa96b79e8f6109cce5194843820fa1d84d9004f72b87a9",
   "authors": "Yin Ming, Liu Jingyao",
   "repository_hygiene": "PASS"
 }

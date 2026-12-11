@@ -11,6 +11,9 @@ from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.report_checksums import HASH_CONVENTION, report_sha256
+
 REQUIRED = (
     "README.md",
     "requirements.txt",
@@ -34,6 +37,8 @@ REQUIRED = (
     "anomaly_demo/README.txt",
     "report/main.pdf",
     "report/README.md",
+    "report/results_manifest.json",
+    "report/figures/demo_review.png",
     "submission/README.md",
     "submission/build.py",
 )
@@ -58,6 +63,37 @@ NON_COMMITTED_DIRS = {
     "results_demo",
     "third_party",
 }
+
+
+def check_report_manifest(root: Path, tracked: list[str]) -> list[str]:
+    manifest_name = "report/results_manifest.json"
+    if manifest_name not in tracked or not (root / manifest_name).is_file():
+        return [f"Missing tracked report manifest: {manifest_name}"]
+    try:
+        manifest = json.loads((root / manifest_name).read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError) as exc:
+        return [f"Cannot read {manifest_name}: {exc}"]
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("figures_and_tables"), dict):
+        return [f"Expected a figures_and_tables mapping in {manifest_name}"]
+    failures = []
+    if manifest.get("hash_convention") != HASH_CONVENTION:
+        failures.append("Unknown report checksum convention")
+    checksums = manifest["figures_and_tables"]
+    assets = {name.removeprefix("report/") for name in tracked
+              if name.startswith(("report/figures/", "report/tables/"))}
+    for name in sorted(checksums.keys() - assets):
+        failures.append(f"Report checksum has no tracked asset: {name}")
+    for name in sorted(assets - checksums.keys()):
+        failures.append(f"Missing report checksum: {name}")
+    for name in sorted(assets & checksums.keys()):
+        path = root / "report" / name
+        if not path.is_file() or report_sha256(path) != checksums[name]:
+            failures.append(f"Report checksum mismatch: {name}")
+    builder_name = "scripts/build_cvpr_report.py"
+    if (builder_name not in tracked or not (root / builder_name).is_file()
+            or report_sha256(root / builder_name) != manifest.get("code_sha256")):
+        failures.append(f"Report builder checksum mismatch: {builder_name}")
+    return failures
 
 
 def main() -> int:
@@ -122,12 +158,13 @@ def main() -> int:
             elif not resolved.exists():
                 failures.append(f"Broken local link: {name} -> {target}")
 
+    failures.extend(check_report_manifest(ROOT, tracked))
     if failures:
         for failure in failures:
             print(f"ERROR: {failure}")
         return 1
     print(
-        f"PASS: {len(tracked)} tracked files; required docs, English-only text, JSON, local links, size limits, and file hygiene checked."
+        f"PASS: {len(tracked)} tracked files; report asset checksums, required docs, English-only text, JSON, local links, size limits, and file hygiene checked."
     )
     print("No API requests, downloads, training, or untracked-file reads were performed.")
     return 0

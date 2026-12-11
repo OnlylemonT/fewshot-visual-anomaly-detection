@@ -6,8 +6,8 @@ Final deliverables for Canvas submission (no raw code files are submitted to Can
 
 | Deliverable | Download / Location | Size (bytes) | SHA-256 |
 | --- | --- | ---: | --- |
-| Signed CVPR Report PDF (`Few-Shot-Anomaly-Detection_Yin-Ming_Liu-Jingyao.pdf`) | [report/main.pdf](../report/main.pdf) | 790,614 | `26c6a3764563442ccaad6af92ed15d64a18ec1c16200ca1626a77d3555e6c79c` |
-| Course Demo Package (`anomaly_demo.zip`) | [GitHub Release `v1.0-submission`](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0-submission/anomaly_demo.zip) | 9,796,618 | `9d298233e5a0365ff78cd42b131ba52f70cd60e0f443e0e4f4ccf46c2ce226d9` |
+| Signed CVPR Report PDF (`Few-Shot-Anomaly-Detection_Yin-Ming_Liu-Jingyao.pdf`) | [report/main.pdf](../report/main.pdf) | 791,187 | `73e2ef9803332c2c47328057325c07feb2fd15a2ae7ef8209741a1145b457dac` |
+| Course Demo Package (`anomaly_demo.zip`) | [GitHub Release `v1.0.1-submission`](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0.1-submission/anomaly_demo.zip) | 9,797,377 | `0189cc9abf29d95eb9aa96b79e8f6109cce5194843820fa1d84d9004f72b87a9` |
 | Standalone Windows x64 Live Demo (Optional) | [GitHub Release `v1.0-submission`](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0-submission/VisA-Live-Windows-x64.zip) | 449,354,885 | `d5a0f8be09f04161c8bbb0466c925f738d3c3e3a9f1c40e875065a0da90232fe` |
 
 ## Canvas Upload Instructions
@@ -19,7 +19,7 @@ Upload the two required files separately to Canvas (do not upload raw source cod
 
 ## Local Verification & Export
 
-Download `anomaly_demo.zip` from the `v1.0-submission` GitHub Release and run the standard-library verification/export script from the repository root:
+Download `anomaly_demo.zip` from the `v1.0.1-submission` GitHub Release and run the standard-library verification/export script from the repository root:
 
 ```bash
 python submission/build.py --demo ./anomaly_demo.zip --output-dir ./output
@@ -30,4 +30,4 @@ This verifies the SHA-256 digests of both `report/main.pdf` and `anomaly_demo.zi
 - `output/Few-Shot-Anomaly-Detection_Yin-Ming_Liu-Jingyao.pdf`
 - `output/anomaly_demo.zip`
 
-Pass `--combined` if a submission portal restricts uploads to a single archive (`output/AIAA3201_Project2_Yin_Ming_Liu_Jingyao.zip`, containing only the two files above).
+If Canvas accepts only one file, use the [combined submission ZIP](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0.1-submission/AIAA3201_Project2_Yin_Ming_Liu_Jingyao.zip). To rebuild the same archive locally, add `--combined` to the command above.

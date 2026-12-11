@@ -4,11 +4,11 @@
 
 Given only a handful of defect-free reference images, how accurately can a detector identify and localize industrial defects, and which borderline decisions should an inspector review? On six official Amazon VisA categories, we compare a classical template-difference baseline against a common-protocol adaptation of AnomalyDINO (frozen DINOv2 ViT-S/14 features), then evaluate label-free selective review under fixed inspection budgets.
 
-**[Read the Final Report (PDF)](report/main.pdf)** · **[Download Demo Package (`anomaly_demo.zip`)](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0-submission/anomaly_demo.zip)** · **[Windows x64 Live Demo](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0-submission/VisA-Live-Windows-x64.zip)** · [Canvas Deliverables & Checksums](submission/README.md)
+**[Read the final report (PDF)](report/main.pdf)** · **[Download the course demo](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0.1-submission/anomaly_demo.zip)** · **[Download the complete submission (ZIP)](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0.1-submission/AIAA3201_Project2_Yin_Ming_Liu_Jingyao.zip)** · [Canvas files and checksums](submission/README.md)
 
 ## Interactive Demo
 
-- **Recorded showcase & offline gallery**: Download and extract [`anomaly_demo.zip`](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0-submission/anomaly_demo.zip), then open `index.html` (or play `inspection_demo.mp4` directly) to view a multi-category browser recording and 14 representative inspection outputs across all six VisA categories.
+- Extract the [course demo ZIP](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0.1-submission/anomaly_demo.zip) and open `index.html` to watch the recording and explore 14 examples across all six VisA categories. At 00:16 the uploaded candle has a small defect. Its score falls below the threshold, and the system passes it as OK without review.
 - **Run live on Windows x64 (no Python install required)**: Download and extract [`VisA-Live-Windows-x64.zip`](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0-submission/VisA-Live-Windows-x64.zip), double-click `Start-VisA.cmd`, select a product category, and upload any JPEG/PNG image (or test a bundled sample). The web UI displays the image anomaly score, normal calibration threshold, OK/NG decision, 448 × 448 pixel heatmap + overlay, and single-image review flag.
 - **Run from source**: See [anomaly_demo/README.txt](anomaly_demo/README.txt).
 

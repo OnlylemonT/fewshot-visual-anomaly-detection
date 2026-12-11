@@ -1,23 +1,28 @@
 {
+  "hash_convention": "SHA-256 over LF-normalized .tex/.csv/.py files and raw binary files. Frozen input hashes use original bytes.",
   "baseline_summary_sha256": "8ed0e6e811ecf7c52a4c44525d3496420a8bd7c32c7086704ca399affe397dbd",
   "part2_run_manifest_sha256": "e3e449f5e704181c41871abc83cbc23f05faf7ec00e11c4791af8d90e03e45bc",
   "part3_selection_sha256": "1a68eb983c3b28812c44c00aca518aea15198ba217abfa590b4b50a561b99f90",
   "reference_sha256": "5918de6acb0f0d4849512ce2ce4e0ab46abf72e89804cdbf75321ab377563d53",
   "figures_and_tables": {
-    "tables/allshot_leak.tex": "e5b69176b0e28fba0e1f8bc8c98927eecae6afa82b4dcbee816ead032fd3d763",
-    "tables/class_leak.tex": "aeca94c0156bebdffddd53760a140252f37133b5e67f32bad3249b4810963660",
-    "tables/data.tex": "363e8ae23fac519a1fb57ba69f144c759bef3834ec41fc120bc6595e6e733e8d",
-    "tables/diagnostics.tex": "22e05bba7f1bad01609137ab49cabdef2f948ad701679af4b4a475c33c1fbb0e",
-    "tables/difficult_cases.csv": "571c3cdedcb0d742500939b181da2cb6807bcf81aecdd27e5a35b3c889c60abd",
-    "tables/efficiency.tex": "177537d227e0e4e1a297fad6b6933b3a6d3b20a07594642babd050fb9e4a1523",
-    "tables/image_auc.tex": "3c72d76b1d0925042d02962614aae99de23386a576e5ea3f553bddbf8eaf1722",
-    "tables/pixel_auc.tex": "6e059d72bc51a934dfd038c382ba0a87420025e194b894ca6d06692066dffbba",
-    "tables/selective.tex": "90dd33302e48b919dbd2fd85fc01a39d0f0ca76ee92c06e018d75bfed6a97542",
-    "figures/demo_review.png": "f4c89dc88cd4e968efa8c9fafeef4daf9c62b354a67df91abb49d145dbdd09f5",
+    "tables/allshot_leak.tex": "67c6e637aa980ccf15c97af60c1baa2dcaf62577060b70ba4d45de449e7d8fe8",
+    "tables/class_leak.tex": "31f8e5e6e3df05a9529523ea60a15787c62667b932c56ddf43cdce175775b11f",
+    "tables/data.tex": "5b5db74c05f833229fbfd8f7ceaee98451b570586e517d872df1386e977bb2f5",
+    "tables/diagnostics.tex": "29c56564c4d8b4972609d3edea8d01e9d1989524bc01cd27708f79c32afed7b3",
+    "tables/difficult_cases.csv": "ee64ef25a869cd7a7bcc4c2865a6644f0ef435bb5ca5ec7e64c7eced5c375ae4",
+    "tables/efficiency.tex": "2cacedc101cfa928c26276cfb3f8104748ddb2f9204d0a864276e03573bfb652",
+    "tables/image_auc.tex": "1f09d58f5af0e17bd55e6e5983da5c84a76c818c3451d069cbac8e112d0888bc",
+    "tables/pixel_auc.tex": "9bbdc017b95536d15e2d3f231e389f5680f1469aaae3abf83d43121c00120c3c",
+    "tables/selective.tex": "aff653db5118ec08ce1b833e83e00873ec09006cc1b3fdfa7045d473ff5b2a1c",
+    "figures/demo_review.png": "2f1663cdd78e162aed7c6bc59da817128a4de402eeaaf15a04a7c98a6c593a1b",
     "figures/difficult_1.jpg": "6f9718ef902b8fb91818fc40ee976a1f4fcbb515a94803e6343b2c346627daef",
     "figures/difficult_2.jpg": "ed4a7d7c9df86b89d53418532f249cc9b114d1ddb1c3136ac03df2bbce8ba185",
     "figures/pipeline.pdf": "c23d0184fd92d3c3bf7f3f6b304fe4cf12b0627acf9b8c1b44a91a6c795c2ad1",
     "figures/selective_curves.pdf": "e547972efab4911783c9c65e7769fa63dc2e12440f03fbbb0a185eabbe46f427"
   },
-  "code_sha256": "e4b3429663f5ae923512802c926eb45e8e4254f0655e0a543454174ab817e60a"
+  "code_sha256": "a223f66e4ea6319cf66349f0f844066ed5012ef0a24be9458fc7c06a2c2a0178",
+  "original_generation": {
+    "code_sha256_raw": "e4b3429663f5ae923512802c926eb45e8e4254f0655e0a543454174ab817e60a",
+    "note": "Historical generator checksum over the original Windows working-tree bytes. The code_sha256 above identifies the current LF-normalized builder. This manifest refresh did not rerun the experiments."
+  }
 }

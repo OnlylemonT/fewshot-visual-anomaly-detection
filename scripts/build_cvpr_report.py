@@ -1,6 +1,6 @@
 """Generate report tables and scientific figures from frozen, identified results."""
 from __future__ import annotations
-import argparse,csv,json,sys
+import argparse,csv,json,shutil,sys
 from pathlib import Path
 import cv2
 import matplotlib
@@ -16,6 +16,7 @@ from part1_baseline.config import CATEGORIES,SHOTS,SEEDS
 from part1_baseline.template_diff import TemplateDifferenceBaseline
 from part2_anomalydino.summarize import aggregate
 from part3_selective.prepare import CacheReader,dump,read_json,sha256,write_csv
+from scripts.report_checksums import HASH_CONVENTION, report_sha256
 
 
 def rows(path):
@@ -175,7 +176,22 @@ def main():
         for r in all_bench:
             text.append({'template':'Template','dino':'DINO','dino_online':'DINO + online'}[r['method']]+' & '+r['device'].replace('cuda:0','RTX 4060')+f" & {r['mean_ms']:.1f} & "+(f"{r['cuda_peak_bytes']/2**20:.1f}" if r['cuda_peak_bytes'] is not None else '--')+r'\\')
         text += [r'\bottomrule',r'\end{tabular}'];(out/'tables/efficiency.tex').write_text('\n'.join(text),'utf-8')
-    manifest={'baseline_summary_sha256':sha256(args.baseline_summary),'part2_run_manifest_sha256':sha256(args.part2_results/'run_manifest.json'),'part3_selection_sha256':sha256(args.part3_results/'selection_manifest.json'),'reference_sha256':sha256(args.references),'figures_and_tables':{p.relative_to(out).as_posix():sha256(p) for folder in ['tables','figures'] for p in sorted((out/folder).iterdir()) if p.is_file()},'code_sha256':sha256(Path(__file__))}
+    screenshot = ROOT / "report/figures/demo_review.png"
+    if (out / "figures/demo_review.png").resolve() != screenshot:
+        shutil.copyfile(screenshot, out / "figures/demo_review.png")
+    manifest = {
+        "hash_convention": HASH_CONVENTION,
+        "baseline_summary_sha256": sha256(args.baseline_summary),
+        "part2_run_manifest_sha256": sha256(args.part2_results / "run_manifest.json"),
+        "part3_selection_sha256": sha256(args.part3_results / "selection_manifest.json"),
+        "reference_sha256": sha256(args.references),
+        "figures_and_tables": {
+            path.relative_to(out).as_posix(): report_sha256(path)
+            for folder in ("tables", "figures")
+            for path in sorted((out / folder).rglob("*")) if path.is_file()
+        },
+        "code_sha256": report_sha256(Path(__file__)),
+    }
     dump(out/'results_manifest.json',manifest)
     print('Report assets generated from identified frozen inputs',flush=True)
 

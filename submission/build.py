@@ -13,8 +13,8 @@ REPORT_NAME = "Few-Shot-Anomaly-Detection_Yin-Ming_Liu-Jingyao.pdf"
 DEMO_NAME = "anomaly_demo.zip"
 COMBINED_NAME = "AIAA3201_Project2_Yin_Ming_Liu_Jingyao.zip"
 
-REPORT_SHA256 = "26c6a3764563442ccaad6af92ed15d64a18ec1c16200ca1626a77d3555e6c79c"
-DEMO_SHA256 = "9d298233e5a0365ff78cd42b131ba52f70cd60e0f443e0e4f4ccf46c2ce226d9"
+REPORT_SHA256 = "73e2ef9803332c2c47328057325c07feb2fd15a2ae7ef8209741a1145b457dac"
+DEMO_SHA256 = "0189cc9abf29d95eb9aa96b79e8f6109cce5194843820fa1d84d9004f72b87a9"
 
 
 def verified_bytes(path: Path, expected: str) -> bytes:
@@ -44,9 +44,13 @@ def export_deliverables(demo_path: Path, output_dir: Path, combined: bool = Fals
 
     if combined:
         combined_out = output_dir / COMBINED_NAME
-        with zipfile.ZipFile(combined_out, "w", compression=zipfile.ZIP_STORED) as archive:
-            archive.writestr(REPORT_NAME, report_bytes)
-            archive.writestr(DEMO_NAME, demo_bytes)
+        with zipfile.ZipFile(combined_out, "w") as archive:
+            for name, content in ((REPORT_NAME, report_bytes), (DEMO_NAME, demo_bytes)):
+                # Fixed ZIP metadata makes a local rebuild match the release download.
+                member = zipfile.ZipInfo(name)
+                member.create_system = 3
+                member.external_attr = 0o100644 << 16
+                archive.writestr(member, content)
         with zipfile.ZipFile(combined_out, "r") as archive:
             if archive.namelist() != [REPORT_NAME, DEMO_NAME] or archive.testzip() is not None:
                 raise ValueError("Combined archive failed integrity check")
