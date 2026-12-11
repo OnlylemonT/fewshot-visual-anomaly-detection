@@ -1,7 +1,8 @@
 name: Windows offline demo acceptance
 on:
+  workflow_dispatch:
   push:
-    branches: ['codex/anomaly-demo-20261125']
+    branches: ['main']
     paths: ['anomaly_demo/qa/receipt.json', 'anomaly_demo/qa/windows-acceptance.cjs', '.github/workflows/windows-demo-acceptance.yml']
 permissions:
   contents: read

@@ -58,5 +58,6 @@ def partial_risk_area(coverage, risk, lower=0.85) -> dict:
     interior = (x > lower) & (x < 1)
     xx = np.r_[lower, x[interior], 1.0]
     yy = np.interp(xx, x, y)
-    area = float(np.trapz(yy, xx))
+    trapezoid = getattr(np, "trapezoid", None) or getattr(np, "trapz")
+    area = float(trapezoid(yy, xx))
     return {"coverage_lower": lower, "area": area, "normalized_area": area / (1-lower)}

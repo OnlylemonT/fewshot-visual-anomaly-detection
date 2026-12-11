@@ -1,10 +1,8 @@
-# Reproduce the course experiments
+# Reproduce the Experiments
 
-Run commands from the repository root. Start with the [environment and model weights](reproduction_setup.md) and [VisA preparation](../data/README.md). All three parts use the same six official categories. The first 20 sorted normal training files per category are reserved for calibration. The [published reference manifest](../config/references.json) selects the reference images from the remaining files.
+Run commands from the repository root. First complete [environment and model weights setup](reproduction_setup.md) and [VisA dataset preparation](../data/README.md). All three parts use the six official VisA `1cls` categories, reserve the first 20 sorted normal training images per category for Q95 threshold calibration, and share [config/references.json](../config/references.json).
 
-## Part 1 · Template difference
-
-The template baseline alone needs the packages listed in the root requirements file. The pinned DINO environment also contains the packages for this baseline. Run the following commands in the prepared environment.
+## Part 1 — Template Difference Baseline
 
 ```bash
 python scripts/generate_references.py
@@ -13,11 +11,20 @@ python -m part1_baseline.run --tag v1_corrected --aggregation max --examples
 python -m part1_baseline.summarize --tag v1_corrected
 ```
 
-Keep the resulting summary for the Part 2 comparison. The runner protects existing results with the same tag. [Baseline and limitations](part1_report_draft.md)
+See [part1_baseline.md](part1_baseline.md) for full results and failure cases.
 
-## Part 2 · AnomalyDINO
+## Optional Part 1b — PatchCore-lite Exploratory Baseline
 
-The commands below use CPU and save a complete 72-configuration run to `results_part2/cpu`. For a GPU run, use a CUDA environment and use `--device cuda:0` and a separate `--results-dir results_part2/gpu`. Feature extraction uses the selected device. Nearest-neighbor search uses CPU FAISS.
+```bash
+python -m part1b_patchcore.run --device cuda:0 --resolution 448 --dim 20 --threads 4 --results-dir results_part1b/reviewed448 --tag reviewed448
+python scripts/audit_part1b.py --check-pixels
+```
+
+See [part1b_patchcore.md](part1b_patchcore.md) for design boundaries and results.
+
+## Part 2 — Adapted AnomalyDINO
+
+Use `--device cpu --results-dir results_part2/cpu` for CPU or `--device cuda:0 --results-dir results_part2/gpu` for CUDA. Feature extraction runs on the chosen device; exact nearest-neighbor search runs on CPU FAISS.
 
 ```bash
 python -m part2_anomalydino --device cpu --results-dir results_part2/cpu
@@ -25,26 +32,36 @@ python -m part2_anomalydino.summarize --results-dir results_part2/cpu
 python scripts/audit_part2.py --results-dir results_part2/cpu
 ```
 
-After both device runs are complete and audited, `python scripts/compare_part2_devices.py --cpu results_part2/cpu --gpu results_part2/gpu` compares the two runs. In a separate checkout, `python scripts/report_part2.py --results-dir results_part2/cpu` regenerates the tracked report tables and figures using the Part 1 summary and the audited DINO run. [Part 2 results](part2_report.md) · [Square versus short-edge experiment](part2_geometry_check.md)
-
-## Part 3 · Selective review
-
-Point the preparation step at a complete Part 2 run. It checks the reference manifest and finds the feature cache from that run. The example uses the CPU directory above. To replay the paper's GPU protocol, substitute the corresponding GPU result directory.
+Optional cross-device comparison after running both CPU and GPU:
 
 ```bash
-python -m part3_selective.prepare --data-root data/VisA_pytorch/1cls --part2-results results_part2/cpu --references results_part1/references.json --output results_part3
+python scripts/compare_part2_devices.py --cpu results_part2/cpu --gpu results_part2/gpu
+```
+
+See [part2_anomalydino.md](part2_anomalydino.md) and [part2_geometry_check.md](part2_geometry_check.md).
+
+## Part 3 — Selective Review
+
+Point `part3_selective.prepare` at a completed and audited Part 2 run (`results_part2/cpu` or `results_part2/gpu`):
+
+```bash
+python -m part3_selective.prepare \
+  --data-root data/VisA_pytorch/1cls \
+  --part2-results results_part2/cpu \
+  --references results_part1/references.json \
+  --output results_part3
 python -m part3_selective.run all --results-dir results_part3
 python scripts/audit_part3.py --results-dir results_part3
 python scripts/benchmark_part3.py --results-dir results_part3
 ```
 
-To regenerate the tracked Part 3 tables and figures in a separate checkout, run `python scripts/report_part3.py --results-dir results_part3` after the audit and benchmark. [Review protocol](part3_protocol.md) · [Results and ablations](part3_report.md)
+See [part3_selective.md](part3_selective.md) for protocol details, matched-budget comparisons, and ablations.
 
-## Checks and report
+## Offline Checks & Unit Tests
 
 ```bash
 python scripts/check_repository.py
 python -m unittest discover -s tests -v
 ```
 
-The first command checks tracked files and documentation links. The tests cover reference selection, metrics, review allocation and related behavior. Full dataset runs produce the measured scores. The [report build instructions](../report/README.md) use the frozen tables and figures already in Git.
+To compile the final CVPR PDF from the frozen tables and figures in `report/`, see [report/README.md](../report/README.md).

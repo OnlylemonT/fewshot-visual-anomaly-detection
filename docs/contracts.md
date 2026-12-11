@@ -1,69 +1,45 @@
-# 接口契约（评价协议）
+# Shared Evaluation Protocol & Data Contract
 
-返回[项目说明](../README.md)。本文件是两人协作与跨方法比较的共同口径；改动前须在
-[首批任务](project-board.md) 的对应 Issue 中同步，并由另一位复核。
+All compared methods adhere to this shared contract so image-level detection, pixel-level localization, calibration thresholds, and selective review results remain strictly comparable.
 
-Part 3 在保留本契约原始分数、阈值和 AUROC 的基础上增加独立复检输出，
-具体参数、真值隔离、预算和指标分母见[冻结复检协议](part3_protocol.md)。
-新代码不覆盖本文件第 4 节的六列 CSV。
+## 1. Dataset Scope
 
-## 1. 数据
+- **Dataset**: Amazon VisA, official `1cls` normal-training / test split.
+- **Categories (6 required)**: `candle`, `capsules`, `cashew`, `chewinggum`, `fryum`, `pipe_fryum` (960 distinct test images total; 11,520 evaluation records per detector across 4 shots x 3 reference sets).
+- **Layout**: `data/VisA_pytorch/1cls/<category>/{train/good, test/good, test/bad, ground_truth/bad}`.
 
-- 数据集：VisA，官方 `1cls` 划分，六类 `candle, capsules, cashew, chewinggum, fryum,
-  pipe_fryum`。
-- 目录：`data/VisA_pytorch/1cls/{类别}/{train,test,ground_truth}`；测试正常图在
-  `test/good`，异常图在 `test/bad`，二值 mask 在 `ground_truth/bad`（PNG，主名同 JPG）。
+## 2. Reference Selection & Normal Calibration
 
-## 2. 参考图与校准
+- Within each category, sort `train/good` filenames lexicographically.
+- Reserve the **first 20 sorted normal training files** strictly for threshold calibration; exclude them from all reference memory banks.
+- From the remaining sorted pool `P`, select `P[s*k : (s+1)*k]` for shot count `k in {1, 2, 4, 8}` and reference index `s in {0, 1, 2}`. This matches upstream deterministic slicing after calibration exclusion; indices `0, 1, 2` identify three fixed reference sets rather than independent random draws.
+- The 72-configuration filename manifest is archived in [config/references.json](../config/references.json) (SHA-256: `5918de6acb0f0d4849512ce2ce4e0ab46abf72e89804cdbf75321ab377563d53`). Run `python scripts/generate_references.py` after preparing VisA to verify local files and write `results_part1/references.json`.
+- **OK/NG threshold**: Linear-interpolated 95th percentile (`Q95`) of the 20 calibration scores for each `(category, shot, seed)` configuration. Strict `score > threshold` produces `NG`; otherwise `OK`. Test labels are never used to tune or select thresholds.
 
-- 每类 `train/good` 按文件名排序，前 20 张预留做 OK/NG 校准，排除在所有参考选择之外。
-- 其余正常图按 `sorted(files)[seed*shot:(seed+1)*shot]` 做确定性切片，得到
-  `1/2/4/8-shot × seed 0/1/2` 的参考集。
-- 六类共 72 组参考文件名见[固定清单](../config/references.json)，SHA-256 为
-  `5918de6acb0f0d4849512ce2ce4e0ab46abf72e89804cdbf75321ab377563d53`。
-  数据准备后运行 `python scripts/generate_references.py`，按本机训练文件核对清单，
-  再生成 Part 1/2/3 共用的 `results_part1/references.json`。旧清单的文件名相同但
-  JSON 格式不同也可用于实验；打包固定版本 demo 时使用仓库内的固定清单。
+## 3. Preprocessing & Scoring
 
-## 3. 预处理与评分
+- **Shared geometry**: PIL bicubic resize to `448 x 448` for images; PIL nearest-neighbor resize to `448 x 448` for ground-truth binary masks. Because upstream AnomalyDINO uses short-edge resizing and cropping, the shared square geometry is explicitly documented as a project adaptation (see [part2_geometry_check.md](part2_geometry_check.md)).
+- **Part 1 (Template Difference)**: Closest template by `64 x 64` mean absolute RGB difference -> `448 x 448` mean absolute RGB difference -> separable Gaussian smoothing (`sigma = 4`) -> maximum value image score. Historical test feedback informed the choice of max aggregation and disabled alignment/gradient cues; the template comparison is therefore reported as an exploratory baseline, while reference selection and Q95 calibration use normal training images only.
+- **Part 2 (Adapted AnomalyDINO)**: Official DINOv2 ViT-S/14 (`dinov2_vits14`), 8-angle reference rotations (unmasked reference patches), official PCA foreground masking on test/calibration images (seeded from image content and rotation, never labels), exact CPU FAISS squared-L2/2 nearest-neighbor distance, top-1% (`10` of `1024`) patch mean for image score, and official bilinear upsampling + `sigma = 4` smoothing for pixel maps.
+- **Part 3 (Selective Review)**: Read-only replay of frozen Part 2 scores, calibration statistics, and patch maps; no modification to scores, thresholds, or full-test AUROC (details in [part3_selective.md](part3_selective.md)).
 
-- 项目预处理：BICUBIC 方形缩放至 448×448，不保持长宽比；Part 1、附加基线与本项目
-  适配的 AnomalyDINO 使用相同几何。`agnostic` 是上游前景/旋转选项，不等同于方形缩放；
-  上游默认短边缩放与本项目方形几何的差异须作为协议适配披露，不声称原样重现论文设置。
-- Part 1 分数：逐像素 RGB 绝对差均值 → σ=4 高斯平滑 → 平滑图最大值作为图像分数
-  （默认；`top1p` / `p999` 为可选聚合）。ECC 平移对齐与梯度/多线索差分已实现但默认
-  关闭。该默认值来自历史探索性测试比较，不能声称参数选择完全独立于测试表现；
-  最终审计冻结此设置，不再据测试结果调参。参考清单与 Q95 阈值仍仅用正常训练图确定。
-- OK/NG 阈值：每 (类别, shot, seed) 用其 20 张校准图分数的 95 分位；不跨配置复用。
-- Part 2 保留官方 AnomalyDINO 的分数：归一化特征的平方 L2/2（余弦距离），
-  图像分数为全部 32×32 patch 距离（含前景屏蔽后的零背景）的最高 floor(1%) 均值；
-  像素图用官方 `dists2map` 双线性插值到 448×448，再 σ=4 平滑。像素 mask 用最近邻
-  到同一尺寸。上游默认短边缩放与项目方形缩放存在差异，本项目显式记录为协议适配，
-  不声称原样重现论文设置。
-- VisA agnostic：参考图按官方 8 个角度旋转增强，参考 patch 默认不屏蔽；测试/校准图
-  用官方 PCA 前景屏蔽。PCA 随机数按图像内容固定，复用冻结特征不使用测试标签。
+## 4. Per-Image CSV Schema
 
-## 4. 输出格式
-
-逐图结果 CSV（`results_part1/{类别}_shot{shot}_seed{seed}_scores.csv`）列：
+Each configuration writes a six-column CSV preserving full floating-point precision:
 
 ```text
 file,label,score,threshold,pred,error
 ```
 
-- `label`：0=正常，1=异常；`pred`：0=OK，1=NG；`error`：FP 或 FN，无则空。
-- 保存原始异常分数；热力图只用于展示，不替代评价分数。
+- `label`: `0` = normal, `1` = defective.
+- `pred`: `0` = OK, `1` = NG.
+- `error`: `FP`, `FN`, or empty string.
+- Display colormaps never alter raw evaluation scores.
 
-## 5. 指标聚合
+## 5. Metric Aggregation
 
-- 图像级：AUROC（主指标）、AP；逐类与六类非加权平均；每个 shot 报 3 个 seed 的
-  均值±标准差。
-- 像素级：AUROC，含正常图全零 mask；逐类后六类等权平均。
-- Part 1/2 使用同一份 `part1_baseline.metrics`；同分分数必须按平均秩/共同阈值处理。
-  2026-11-13 修复了原有同分错误，受影响历史表需使用新指标重新计算，不能直接混报。
-- 每个 seed 先计算六类宏平均，再对三个 seed 的宏平均计算均值与样本标准差
-  （`ddof=1`）。不得把六类×三个 seed 的总体离散度标成跨 seed 标准差。
-- 效率：单张推理时间、峰值显存；注明分辨率与是否含特征提取。
-- CPU 运行允许，如实注明设备与缓存、特征提取及检索时间；无 GPU 测量时峰值显存
-  使用 `null/不适用`，不得填 0 假装测过。GPU 恢复后效率在同一设备补测。
-
+- **Image-level**: Image AUROC (primary metric) and AP computed on raw unthresholded scores.
+- **Pixel-level**: Pixel AUROC computed over all test images, including normal images with all-zero masks, without per-image score rescaling.
+- **Tie handling**: Shared `part1_baseline.metrics` assigns mid-ranks / complete tied-score groups and is verified against `scikit-learn`.
+- **Macro aggregation**: Within each reference index `s in {0, 1, 2}`, compute the unweighted mean across the six categories; report the mean and sample standard deviation (`ddof = 1`) across the three macro values.
+- **Efficiency**: Report serial per-image latency and peak PyTorch GPU memory on the same hardware, explicitly stating input resolution and timing boundaries.

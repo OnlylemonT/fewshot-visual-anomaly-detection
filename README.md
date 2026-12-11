@@ -2,34 +2,37 @@
 
 **AIAA 3201 · Project 2 · Yin Ming and Liu Jingyao**
 
-Given a few defect-free reference images, how accurately can a detector identify and locate defects, and which decisions should an inspector review? We compare template differences with frozen DINOv2 patch features on six VisA categories, then evaluate selective review at a fixed workload.
+Given only a handful of defect-free reference images, how accurately can a detector identify and localize industrial defects, and which borderline decisions should an inspector review? On six official Amazon VisA categories, we compare a classical template-difference baseline against a common-protocol adaptation of AnomalyDINO (frozen DINOv2 ViT-S/14 features), then evaluate label-free selective review under fixed inspection budgets.
 
-**[Download the complete submission (ZIP)](submission/AIAA3201_Project2_Yin_Ming_Liu_Jingyao.zip?raw=true)** · [Read the final report (PDF)](report/main.pdf) · [Files and checksums](submission/README.md)
+**[Read the Final Report (PDF)](report/main.pdf)** · **[Download Demo Package (`anomaly_demo.zip`)](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0-submission/anomaly_demo.zip)** · **[Windows x64 Live Demo](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0-submission/VisA-Live-Windows-x64.zip)** · [Canvas Deliverables & Checksums](submission/README.md)
 
-## Try the demo
+## Interactive Demo
 
-Open `anomaly_demo.zip` in the submission and extract `inspection_demo.mp4` to watch the recording. To inspect your own JPEG or PNG on Windows x64, extract the runtime ZIP, launch `Start-VisA.cmd`, choose a product category and upload the image. The demo shows the image score, OK/NG decision, pixel heatmap and a separate review recommendation. [Demo ZIP only](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/demo-win-2026.11.28.2/anomaly_demo.zip) · [Windows runtime ZIP](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/demo-win-2026.11.28.2/VisA-Live-Windows-x64.zip) · [Run from source](anomaly_demo/README.txt)
+- **Recorded showcase & offline gallery**: Download and extract [`anomaly_demo.zip`](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0-submission/anomaly_demo.zip), then open `index.html` (or play `inspection_demo.mp4` directly) to view a multi-category browser recording and 14 representative inspection outputs across all six VisA categories.
+- **Run live on Windows x64 (no Python install required)**: Download and extract [`VisA-Live-Windows-x64.zip`](https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/releases/download/v1.0-submission/VisA-Live-Windows-x64.zip), double-click `Start-VisA.cmd`, select a product category, and upload any JPEG/PNG image (or test a bundled sample). The web UI displays the image anomaly score, normal calibration threshold, OK/NG decision, 448 × 448 pixel heatmap + overlay, and single-image review flag.
+- **Run from source**: See [anomaly_demo/README.txt](anomaly_demo/README.txt).
 
-## Results
+## Key Results
 
-Four-shot AUROC, in percent. Each reference set gives equal weight to the six categories. The table reports the mean and sample standard deviation across three reference sets.
+Four-shot AUROC (%) across the six required VisA categories (`candle`, `capsules`, `cashew`, `chewinggum`, `fryum`, `pipe_fryum`). Each reference index averages the six categories equally; values show mean ± sample standard deviation (`ddof = 1`) across the three reference sets.
 
-| Detector | Image AUROC | Pixel AUROC |
+| Detector | Image AUROC (%) | Pixel AUROC (%) |
 | --- | ---: | ---: |
-| Template difference | 56.11 ± 4.20 | 79.14 ± 0.34 |
-| AnomalyDINO with project preprocessing | 96.02 ± 0.22 | 98.56 ± 0.05 |
+| Template difference (Part 1) | 56.11 ± 4.20 | 79.14 ± 0.34 |
+| PatchCore-lite (Optional Part 1b) | 65.69 ± 1.17 | 87.32 ± 0.03 |
+| Adapted AnomalyDINO (Part 2) | **96.02 ± 0.22** | **98.56 ± 0.05** |
 
-Historical test feedback influenced the template's aggregation and alignment settings. For DINO we use a shared 448 × 448 input for comparison with the template. The report includes a paired check against upstream short-edge resizing. [Geometry experiment](docs/part2_geometry_check.md)
+All detectors share the same 448 × 448 square input geometry, deterministic reference manifest ([config/references.json](config/references.json)), and 20-image normal calibration split per category. Historical test feedback influenced the template baseline's aggregation and alignment defaults, so the template rows represent an exploratory comparison. A controlled paired check comparing square resizing with upstream short-edge resizing is documented in [docs/part2_geometry_check.md](docs/part2_geometry_check.md).
 
-**Selective review.** At 85.22% automatic coverage, random review leaves 13.32% of all defects in automatic OK decisions. Reviewing cases closest to the threshold reduces that share to **7.94%** at the same workload. This batch result uses the original scores and heatmaps. The single-image demo uses a separate rule that sent 3.36% of inputs to review and left 15.44% of defects in automatic OK decisions. Human decisions were not measured. [Review experiment and ablations](docs/part3_report.md)
+**Selective review (Part 3).** Although four-shot AnomalyDINO achieves 96.02% image AUROC, its normal-only Q95 threshold passes 17.89% of defects as OK. At a target 15% batch review budget (85.22% automatic coverage, 9:1 OK/NG quota), random review leaves 13.32% of defects in automatic OK, whereas ranking by normalized distance to threshold reduces residual leak to **7.94%** (and lowers automatic rejection from 10.59% to 8.83%) without modifying scores, thresholds, or pixel maps. Adding local heatmap contrast raises leak to 8.50% (retained as a negative ablation). The standalone single-image demo uses a separate fixed-width rule (3.36% review rate, 15.44% leak) and does not assume human review corrects every deferred case. See [docs/part3_selective.md](docs/part3_selective.md).
 
-![Three four-shot false negatives with input, ground-truth mask, template response, DINO heatmap and local crops](report/figures/difficult_1.jpg)
+![Three four-shot false negatives with input, ground-truth mask, template response, DINO overlay, and zoomed crops](report/figures/difficult_1.jpg)
 
-The first row shows a candle defect that occupies five pixels on the evaluation grid. DINO responds locally, but the image score stays below its calibrated threshold. [Scores and thresholds for all six cases](report/tables/difficult_cases.csv)
+Representative four-shot false negatives (`candle/bad/058.JPG`, `capsules/bad/071.JPG`, `cashew/bad/058.JPG`). The first row contains a five-pixel defect on the evaluation grid where DINO responds locally yet the aggregated image score remains below its Q95 threshold. Full values for all six difficult cases: [report/tables/difficult_cases.csv](report/tables/difficult_cases.csv).
 
-## Reproduce the experiments
+## Reproduce the Experiments
 
-The detectors require no VisA training. Set up the Python 3.11 CPU or CUDA environment, obtain the pinned ViT-S/14 weights, and prepare the six official VisA `1cls` categories. Then run a one-configuration check from the repository root. [Dependencies and weights](docs/reproduction_setup.md) · [Dataset preparation](data/README.md)
+No VisA backbone fine-tuning is performed. Set up the pinned Python 3.11 CPU or CUDA environment, download the pinned DINOv2 ViT-S/14 weights, and prepare the six official VisA `1cls` categories ([environment & weights](docs/reproduction_setup.md) · [dataset preparation](data/README.md)), then run a smoke check from the repository root:
 
 ```bash
 python scripts/generate_references.py
@@ -37,14 +40,16 @@ python scripts/validate_part2_protocol.py
 python -m part2_anomalydino --device cpu --categories candle --shots 1 --seeds 0 --results-dir results_part2/smoke
 ```
 
-The full protocol uses 1/2/4/8-shot × three reference sets × six categories. [Full evaluation commands](docs/reproduce.md) · [Reference filenames](config/references.json) · [Evaluation protocol](docs/contracts.md)
+For full 72-configuration evaluation commands (1/2/4/8-shot × 3 reference sets × 6 categories), unit tests, and audit scripts, see [docs/reproduce.md](docs/reproduce.md) and [docs/contracts.md](docs/contracts.md).
 
-## Repository guide
+## Repository Guide
 
 | Contents | Location |
 | --- | --- |
-| Submission package layout and builder | [submission/](submission/) |
-| Signed PDF, LaTeX, figures and result tables | [report/](report/) |
-| Upload interface and inference code | [anomaly_demo/](anomaly_demo/) |
-| Required template, adapted AnomalyDINO and selective review | [Part 1](part1_baseline/) · [Part 2](part2_anomalydino/) · [Part 3](part3_selective/) |
-| Experimental evidence, reproducibility and development history | [Documentation index · 中文](docs/README.md) |
+| Final CVPR report PDF, LaTeX source, figures & tables | [report/](report/) · [build guide](report/README.md) |
+| Canvas submission instructions & SHA-256 verification | [submission/](submission/) |
+| Interactive web inspection desk & inference engine | [anomaly_demo/](anomaly_demo/) |
+| Part 1 (template), Optional Part 1b (PatchCore-lite), Part 2 (DINO), Part 3 (selective review) | [part1_baseline/](part1_baseline/) · [part1b_patchcore/](part1b_patchcore/) · [part2_anomalydino/](part2_anomalydino/) · [part3_selective/](part3_selective/) |
+| Frozen reference manifest, Part 3 protocol & pinned requirements | [config/](config/) |
+| Technical documentation, audits & benchmarks | [docs/README.md](docs/README.md) |
+| Offline unit & protocol tests | [tests/](tests/) |

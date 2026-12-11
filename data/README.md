@@ -1,16 +1,31 @@
-# 本地数据
+# Dataset Preparation (VisA)
 
-此目录存放 VisA 原始数据与 `1cls` 整理结果，**不提交到 Git**。原始 tar 校验值
-SHA-256：`2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362`。
+This directory stores the local VisA archive and the prepared six-category `1cls` split. Raw dataset files are **not committed to Git**.
 
-下载（国内优先 ModelScope；备选 hf-mirror）：
+Expected archive SHA-256 (`VisA_20220922.tar`):
+`2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362`
 
-```powershell
-curl.exe -L --ssl-no-revoke -o data/VisA_20220922.tar `
-  "https://modelscope.cn/datasets/zxgtwy/VisA_20220922.tar/resolve/master/VisA_20220922.tar"
+## Download and Prepare
+
+Download `VisA_20220922.tar` from the official [Amazon VisA release](https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar) (or an accessible mirror such as ModelScope / Hugging Face), extract it into `data/`, and run the preparation script:
+
+```bash
+# Official S3 archive
+curl -fL -o data/VisA_20220922.tar \
+  "https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar"
+
+# Optional mirror (ModelScope)
+# curl -fL -o data/VisA_20220922.tar \
+#   "https://modelscope.cn/datasets/zxgtwy/VisA_20220922.tar/resolve/master/VisA_20220922.tar"
+
 tar -xf data/VisA_20220922.tar -C data
 python scripts/prepare_data_6cls.py
 ```
 
-原始 tar 包含全部 12 类。整理脚本从官方 `1cls.csv` 读取课程要求的六个类别，生成 `data/VisA_pytorch/1cls/{类别}/{train,test,ground_truth}`。
+The archive contains all 12 VisA categories. `scripts/prepare_data_6cls.py` follows the official `split_csv/1cls.csv` split and populates the six required categories (`candle`, `capsules`, `cashew`, `chewinggum`, `fryum`, `pipe_fryum`) under:
 
+```text
+data/VisA_pytorch/1cls/<category>/{train,test,ground_truth}
+```
+
+Dataset license: Amazon VisA (Zou et al., *SPot-the-Difference*, ECCV 2022), CC BY 4.0.

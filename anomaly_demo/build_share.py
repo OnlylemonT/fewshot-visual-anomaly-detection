@@ -16,10 +16,10 @@ from packaging.requirements import Requirement
 from PIL import Image
 
 CODE = Path(__file__).resolve().parents[1]
-CASES = [('candle','good/0011.JPG','蜡烛 · 正常品','真值正常。模型放行了这张图。'),
-         ('candle','bad/001.JPG','蜡烛 · 检出缺陷','真值有缺陷。右下方蜡烛表面的破损对应叠加图中的亮点，分数超过阈值。'),
-         ('candle','bad/058.JPG','蜡烛 · 真实漏检','真值有缺陷，但分数低于阈值，也未触发单图复检。这是一次漏检。'),
-         ('capsules','good/011.JPG','胶囊 · 临界误报与复检','真值正常。分数略高于阈值，被判为 NG；单图规则建议复检。')]
+CASES = [('candle','good/0011.JPG','Candle · Normal','Ground truth: normal. Accepted automatically by the detector.'),
+         ('candle','bad/001.JPG','Candle · Detected defect','Ground truth: defective. The lower-right surface defect produces a bright heatmap peak above threshold.'),
+         ('candle','bad/058.JPG','Candle · Missed defect','Ground truth: defective, yet the image score stays below threshold and does not trigger single-image review.'),
+         ('capsules','good/011.JPG','Capsules · Borderline false positive with review','Ground truth: normal. Slightly above threshold (NG), flagged for human review by the single-image rule.')]
 
 
 CATALOG=json.loads((CODE/'anomaly_demo/examples.json').read_text('utf-8'))
@@ -36,7 +36,7 @@ def viewer(project, out):
             im = Image.open(io.BytesIO(base64.b64decode(row[k].split(',')[1]))).convert('RGB')
             buffer=io.BytesIO(); im.save(buffer,'JPEG',quality=94)
             row[k]='data:image/jpeg;base64,' + base64.b64encode(buffer.getvalue()).decode()
-        note=('真值正常。' if name.startswith('good/') else '真值有缺陷。')+('建议人工检查，未计作已纠正。' if row['review'] else '未送审，不代表判决正确。')
+        note=('Ground truth: normal. ' if name.startswith('good/') else 'Ground truth: defective. ')+('Flagged for human review (not counted as corrected).' if row['review'] else 'Automatic decision (not guaranteed correct).')
         rows.append(dict(row,title=title,note=note))
     assert rows[2]['review'] and rows[3]['decision']=='OK' and not rows[3]['review']
     target=out/'VisA-Offline.html'

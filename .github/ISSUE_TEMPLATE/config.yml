@@ -1,6 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: 协作指南
-    url: https://github.com/OnlylemonT/fewshot-visual-anomaly-detection/blob/main/CONTRIBUTING.md
-    about: 提交前先阅读分支、PR 与审查流程
-

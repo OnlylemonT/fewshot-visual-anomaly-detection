@@ -1,9 +1,24 @@
-VisA · Windows x64 离线推理版
+VisA Inspection Desk — Standalone Windows x64 CPU Runtime
 
-版本 2026.11.28.2。先选择类别，可选择本类的正常或缺陷样例，也可上传自己的 JPEG/PNG。Automatic 是未送审，不保证正确；Review 是建议人工检查，不代表已经纠正。单图使用固定 4-shot / seed 0；离线整批的 15% 预算和 7.94% 漏放率不能用于单图演示。热图颜色只在当前图片内缩放，不直接跨图比较。candle/good/0674.JPG 是真正常图触发复检；candle/bad/058.JPG 是判 OK 且未送审的真实漏检。
+Usage
+-----
+1. Extract the full archive to a short, writable directory on Windows 10/11 x64 (for example, C:\VisADemo).
+2. Double-click Start-VisA.cmd. A local HTTP server starts on http://127.0.0.1:8765/ and opens your browser automatically.
+3. Keep the console window open while using the app; close it to stop the server.
+4. Select one of the six VisA product categories, then either upload a JPEG/PNG image ("Inspect upload") or pick a bundled sample ("Inspect example").
 
-在 Windows 10/11 64 位电脑上先完整解压到一个可写的短目录（如 C:\VisADemo），双击 Start-VisA.cmd。浏览器在接收方自己的电脑上打开，不访问发送方电脑。保持控制台开启，关闭控制台结束服务。首次检测某类别会生成特征缓存，需要额外磁盘空间。支持六个 VisA 类别，手动选类后上传 JPEG 或 PNG。
+Configuration & Scope
+---------------------
+- Model: AnomalyDINO (DINOv2 ViT-S/14, 4-shot, seed 0, CPU exact FAISS).
+- Threshold: 95th percentile (Q95) computed on 20 held-out normal training images per category. Strict score > threshold produces NG.
+- Single-image review: fixed distance rule (OK <= 0.25 IQR, NG <= 0.05 IQR). "Review" requests human inspection and is not a corrected decision; "Automatic" means not deferred and is not guaranteed correct. The report's 7.94% leak rate belongs to the separate 15% batch-review study, not this single-image demo.
+- Heatmap colors are scaled per image for display only; do not compare colors across images.
+- Representative edge cases: candle/good/0674.JPG is a normal sample flagged for Review; candle/bad/058.JPG is a true defect scored as OK/Automatic (missed defect).
 
-包内自带 CPython、CPU PyTorch、DINOv2 权重、项目源码和所需 VisA 样本，不需另外安装 Python、Git 或 CUDA。每个类别只使用冻结清单中指定的 4 张正常参考图打分；其余提供的正常样本用于既有清单校验和 20 张图的阈值校准。CPU、4-shot、seed 0。网页“Automatic”表示不送审，不能理解为一定判对。上传图像仅在本机处理，缓存位于 results_demo/demo_cache，可在退出后清除。此版不面向 macOS、手机或 ARM。
+Self-Contained Runtime
+----------------------
+This archive bundles CPython, CPU PyTorch, pinned DINOv2 ViT-S/14 weights, project source code, frozen reference manifests, and the minimal VisA reference/calibration/example images needed for offline inspection. No external Python, Git, CUDA, or internet access is required. First inspection of a category builds local feature caches under results_demo/demo_cache (which can be cleared after closing the app). Not supported on macOS, ARM, or mobile devices.
 
-来源：Amazon VisA（Zou 等，ECCV 2022），图像按 CC BY 4.0 提供，许可见 LICENSE-VisA.txt。AnomalyDINO（dammsi/AnomalyDINO）、DINOv2（facebookresearch/dinov2）固定源码与许可证在 third_party，原始预训练权重来自 Meta；其余组件的软件包版本见 runtime-packages.json，对应许可在 runtime/Lib/site-packages 的 dist-info 目录。仅含演示所需样本，非完整数据集。
+Attribution
+-----------
+Images: Amazon VisA (Zou et al., SPot-the-Difference, ECCV 2022), CC BY 4.0 (see LICENSE-VisA.txt). Upstream code and licenses for AnomalyDINO and DINOv2 are included under third_party/; pretrained weights originate from Meta; bundled Python package versions and licenses are listed in runtime-packages.json and runtime/Lib/site-packages/*.dist-info.
